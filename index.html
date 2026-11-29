@@ -2237,7 +2237,7 @@ async function groqJSON(content,vision){
     try{ res=await go(mk(true)); if(own&&res.status===400) res=await go(mk(false)); }catch(e){ throw {code:'net'}; }
     if(!own&&(res.status===404||res.status===500)){ let t=''; try{t=await res.clone().text()}catch(e){} if(res.status===404||/GROQ_API_KEY/.test(t)){ PROXY_OK=false; AI_OK=!!groqKey(); throw {code:'nokey'}; } }
     if(res.status===401) throw {code:'badkey'}; if(res.status===429){ last={code:'rate_limited'}; continue; }
-    if(!res.ok){ let t=''; try{ const raw=await res.text(); try{ const j=JSON.parse(raw); t=(j.error&&(j.error.message||j.error.code||j.error))||''; }catch(_){ t=(res.headers.get('x-vercel-error')||'')+' '+raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80); } }catch(e){} AI_LASTERR=res.status+(t?' · '+String(t).slice(0,120):''); last={code:'http'}; if(res.status===403&&/Origin/.test(t)) break; continue; }
+    if(!res.ok){ let t=''; try{ const raw=await res.text(); try{ const j=JSON.parse(raw); t=(j.error&&(j.error.message||j.error.code||j.error))||''; }catch(_){ t=(res.headers.get('x-vercel-error')||'')+' '+raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80); } }catch(e){} AI_LASTERR=res.status+(t?' · '+String(t).replace(/gsk_[A-Za-z0-9]+/g,'gsk_***').replace(/Bearer\s+\S+/g,'Bearer ***').slice(0,120):''); last={code:'http'}; if(res.status===403&&/Origin/.test(t)) break; continue; }
     const j=await res.json(); const txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
     try{ return JSON.parse(txt); }catch(e){ const mm=txt.replace(/<think>[\s\S]*?<\/think>/g,'').match(/\{[\s\S]*\}/); if(mm){ try{ return JSON.parse(mm[0]); }catch(_){} } }
     AI_LASTERR='Antwort war kein JSON ('+m+')';
