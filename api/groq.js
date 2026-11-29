@@ -26,7 +26,7 @@ function originOk(req) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const key = process.env.GROQ_API_KEY;
+  const key = (process.env.GROQ_API_KEY || '').trim().replace(/^["']|["']$/g, '');
   if (req.method === 'GET') {
     if (!key) return res.status(200).json({ ok: true, configured: false });
     const m = await listModels(key);
@@ -56,8 +56,8 @@ module.exports = async (req, res) => {
     if (!r.ok) console.error('groq', r.status, b.model, t.slice(0, 300));
     res.status(r.status).setHeader('Content-Type', 'application/json').send(t);
   } catch (e) {
-    console.error('groq net', String(e));
-    res.status(502).json({ error: 'Groq nicht erreichbar' });
+    console.error('groq net', String(e), e && e.cause ? String(e.cause) : '');
+    res.status(502).json({ error: 'Groq nicht erreichbar: ' + String((e && e.cause && (e.cause.code || e.cause.message)) || (e && e.message) || e).slice(0, 120) });
   }
 };
 
