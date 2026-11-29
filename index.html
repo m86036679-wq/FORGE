@@ -684,6 +684,18 @@ html.desk #welcome{position:absolute}
 [data-act="set-w"]{min-width:44px}
 [data-act="set-add"],[data-act="set-del"]{min-height:44px}
 .gymtab{min-height:44px}
+/* Calisthenics */
+.subtabs{grid-template-columns:repeat(4,1fr)!important}.subtabs button{font-size:12.5px!important;padding:0 2px;white-space:nowrap}
+.cali-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:44px}
+.cali-h .m{display:flex;flex-direction:column;gap:3px;min-width:0}.cali-h b{font-size:16px;font-weight:600}.cali-h small{font-size:12.5px;color:var(--mut)}
+.cali-n{font-family:var(--display);font-size:30px;font-weight:800;line-height:1}.cali-n small{font-size:13px;color:var(--mut);font-weight:500;font-family:var(--body)}
+.cali-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);margin-top:12px;overflow:hidden}.cali-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FF6B59,#FF9A76);transition:width .4s}
+.cali.done .cali-bar i{background:var(--creamg)}
+.cali-body{margin-top:14px}.cali-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.cali-meta b{color:var(--tx);font-weight:600}
+.cali-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:70px;margin:12px 0}.cali-week div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.cali-week i{display:block;width:100%;max-width:22px;border-radius:5px;background:rgba(244,237,224,.25)}.cali-week small{font-size:10.5px;color:var(--mut)}
+.cali-add{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cali-add .btn{height:48px}
+.cali-sets{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -845,7 +857,7 @@ const GOALS = [['cut','Abnehmen',-450],['maintain','Halten',0],['bulk','Muskelau
 const LS_KEY='forge.v1';
 const DEF_PROFILE={name:'',sex:'m',age:18,height:180,weight:75,activity:1.375,goal:'maintain',rest:90,waterGoal:2500,setup:false,goalKg:0,pace:null,protKg:0,fatPct:28,sugarMax:0,trainDays:3,level:'mid',weekStart:'mon',home:{donut:true,week:true,train:true,links:true,weight:true}};
 const DEF_AVAIL={eq:['lh','kh','ma','kz','st','ca'],on:[],off:[]};
-let S={profile:{...DEF_PROFILE},custom:[],templates:[],active:null,days:{},meta:{},body:{w:[],m:[]},fav:[],meals:[],recipes:[],plan:null,avail:clone0(DEF_AVAIL),photos:{},cex:[]};
+let S={profile:{...DEF_PROFILE},custom:[],templates:[],active:null,days:{},meta:{},body:{w:[],m:[]},fav:[],meals:[],recipes:[],plan:null,avail:clone0(DEF_AVAIL),photos:{},cex:[],cali:{d:{}}};
 function clone0(o){return JSON.parse(JSON.stringify(o))}
 try{const raw=localStorage.getItem(LS_KEY); if(raw){const o=JSON.parse(raw); S={...S,...o,profile:{...DEF_PROFILE,...(o.profile||{})},body:{w:[],m:[],...(o.body||{})},avail:{...DEF_AVAIL,...(o.avail||{})},photos:o.photos||{}};}}catch(e){}
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -854,10 +866,10 @@ function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e)
 let AI_OK=false, SAMPLE=null;
 const groqKey=()=>{try{return localStorage.getItem('forge.groq')||''}catch(e){return ''}};
 const PROXY_HOST=/^https?:$/.test(location.protocol)&&!/github\.io$|^localhost$|^127\./.test(location.hostname);
-let PROXY_OK=PROXY_HOST;
+let PROXY_OK=PROXY_HOST, AI_MODELS=null, AI_KEYERR=null, AI_LASTERR='';
 AI_OK=!!groqKey()||PROXY_OK;
 (function probeProxy(n){ if(!PROXY_HOST) return; const c=new AbortController(); setTimeout(()=>c.abort(),12000);
-  fetch('/api/groq',{method:'GET',cache:'no-store',signal:c.signal}).then(r=>r.ok&&/json/.test(r.headers.get('content-type')||'')?r.json():{ok:false,notfound:r.status===404}).then(j=>{ const ok=!!(j&&j.ok&&j.configured); if(ok!==PROXY_OK||!ok){ if(!ok&&(j.notfound||j.ok)){ PROXY_OK=false; AI_OK=!!groqKey(); } else if(ok){ PROXY_OK=true; AI_OK=true; } try{renderAll();}catch(e){} } }).catch(()=>{ if(!n) setTimeout(()=>probeProxy(1),4000); }); })(0);
+  fetch('/api/groq',{method:'GET',cache:'no-store',signal:c.signal}).then(r=>r.ok&&/json/.test(r.headers.get('content-type')||'')?r.json():{ok:false,notfound:r.status===404}).then(j=>{ if(j&&Array.isArray(j.models)&&j.models.length) AI_MODELS=j.models; if(j&&j.keyError) AI_KEYERR=j.keyError; const ok=!!(j&&j.ok&&j.configured); if(ok!==PROXY_OK||!ok){ if(!ok&&(j.notfound||j.ok)){ PROXY_OK=false; AI_OK=!!groqKey(); } else if(ok){ PROXY_OK=true; AI_OK=true; } try{renderAll();}catch(e){} } }).catch(()=>{ if(!n) setTimeout(()=>probeProxy(1),4000); }); })(0);
 let DB=null, DBCOL=null, flushing=false, syncT=null; const dirty=new Set();
 function touch(key){ S.meta[key]=Date.now(); saveLocal(); if(!key.startsWith('ph')) accSchedule(); if(DBCOL){dirty.add(key); clearTimeout(syncT); syncT=setTimeout(flush,900);} }
 function docBody(key){
@@ -888,7 +900,7 @@ async function initCloud(){
     snap.docs.forEach(doc=>{ if(!doc.exists) return; const data=clone(doc.data()||{}); const k=doc.id; seen.add(k);
       const localTs=S.meta[k]||0, remoteTs=data.updated||0;
       if(remoteTs>=localTs){
-        if(k==='profile'){ S.profile={...DEF_PROFILE,...(data.profile||{})}; S.custom=data.custom||[]; S.templates=data.templates||[]; S.active=data.active||null; S.body={w:[],m:[],...(data.body||{})}; S.fav=data.fav||[]; S.meals=data.meals||[]; S.plan=data.plan||null; S.avail={...DEF_AVAIL,...(data.avail||{})}; S.cex=data.cex||[]; }
+        if(k==='profile'){ S.profile={...DEF_PROFILE,...(data.profile||{})}; S.custom=data.custom||[]; S.templates=data.templates||[]; S.active=data.active||null; S.body={w:[],m:[],...(data.body||{})}; S.fav=data.fav||[]; S.meals=data.meals||[]; S.plan=data.plan||null; S.avail={...DEF_AVAIL,...(data.avail||{})}; S.cex=data.cex||[]; S.recipes=data.recipes||S.recipes||[]; S.cali=data.cali||{d:{}}; }
         else if(k.startsWith('ph')){ S.photos[k.slice(2)]={d:data.d,img:data.img}; }
         else if(k[0]==='d'){ S.days[k.slice(1)]={food:data.food||[],workouts:data.workouts||[],water:data.water||0}; }
         S.meta[k]=remoteTs;
@@ -924,7 +936,7 @@ function accNameFix(n){ const p=S.profile, nm=(p.name||'').trim(); const typed=n
 function accApply(docs){ let changed=false, localNewer=false;
   Object.entries(docs||{}).forEach(([k,data])=>{ if(!data) return; const lt=S.meta[k]||0, rt=data.updated||0;
     if(rt>lt){ changed=true;
-      if(k==='profile'){ S.profile={...DEF_PROFILE,...(data.profile||{})}; S.custom=data.custom||[]; S.templates=data.templates||[]; S.active=data.active||null; S.body={w:[],m:[],...(data.body||{})}; S.fav=data.fav||[]; S.meals=data.meals||[]; S.plan=data.plan||null; S.avail={...DEF_AVAIL,...(data.avail||{})}; S.cex=data.cex||[]; }
+      if(k==='profile'){ S.profile={...DEF_PROFILE,...(data.profile||{})}; S.custom=data.custom||[]; S.templates=data.templates||[]; S.active=data.active||null; S.body={w:[],m:[],...(data.body||{})}; S.fav=data.fav||[]; S.meals=data.meals||[]; S.plan=data.plan||null; S.avail={...DEF_AVAIL,...(data.avail||{})}; S.cex=data.cex||[]; S.recipes=data.recipes||S.recipes||[]; S.cali=data.cali||{d:{}}; }
       else if(k[0]==='d'){ S.days[k.slice(1)]={food:data.food||[],workouts:data.workouts||[],water:data.water||0}; }
       S.meta[k]=rt; }
     else if(lt>rt) localNewer=true;
@@ -1325,6 +1337,7 @@ function renderGym(){
       <div class="stat"><div class="v num">${r1(sum(ws,w=>w.vol)/1000).toLocaleString('de-DE')}<span style="font-size:13px"> t</span></div><small>Volumen</small></div>
     </div>
     ${hist[0]?`<div class="card" style="padding:4px 18px"><div class="g-vh"><span>Verlauf</span><span class="lab">${ws.length} diese Woche</span></div>${hist.slice(0,3).map(h=>`<button class="li" data-act="w-detail" data-day="${h.day}" data-id="${h.id}"><span class="av">${WD[parseKey(h.day).getDay()]}</span><span class="m"><b>${esc(h.name)}</b><small>${hhmm(h.dur)} · ${fmt(h.kcal)} kcal · ${h.sets} Sätze</small></span><span class="r dim">${I.chevR}</span></button>`).join('')}</div>`:''}`;
+  } else if(GYMTAB==='cali'){ body=caliHtml();
   } else if(GYMTAB==='calc'){
     body=`<div class="card calc" id="calc">
       <div class="field"><label>Übung</label><select class="inp" data-in="calc" data-k="eid">${exOptions(CALC.eid)}</select></div>
@@ -1344,7 +1357,7 @@ function renderGym(){
     <div class="card" style="padding:4px 16px">${hist.length?`<div class="list">${hist.slice(0,20).map(w=>`<button class="li" data-act="w-detail" data-day="${w.day}" data-id="${w.id}"><span class="av" style="color:var(--lime)">${I.dumb}</span><span class="m"><b>${esc(w.name)}</b><small>${dayLabel(w.day)} · ${hhmm(w.dur)} · ${w.sets} Sätze</small></span><span class="r"><b class="num" style="color:var(--lime)">${fmt(w.kcal)}</b><small>kcal</small></span></button>`).join('')}</div>`:`<p class="empty" style="padding:14px 0">Noch keine Trainings gespeichert.</p>`}</div>`;
   }
   $('#v-gym').innerHTML=`<h1 class="title">Training</h1>
-  <div class="subtabs">${[['train','Training'],['calc','Rechner'],['hist','Verlauf']].map(([k,l])=>`<button class="${GYMTAB===k?'on':''}" data-act="gymtab" data-t="${k}">${l}</button>`).join('')}</div>${body}`;
+  <div class="subtabs">${[['train','Training'],['cali','Calisthenics'],['calc','Rechner'],['hist','Verlauf']].map(([k,l])=>`<button class="${GYMTAB===k?'on':''}" data-act="gymtab" data-t="${k}">${l}</button>`).join('')}</div>${body}`;
 }
 function setRow(i,j,ex,s,prev,e,sug){
   const p=prev&&(prev[j]||prev[prev.length-1]); const t=e.target;
@@ -1496,7 +1509,7 @@ Antworte ausschließlich mit JSON in genau diesem Format:
       : e&&e.code==='nokey'?'Die KI ist auf dem Server noch nicht eingerichtet. Trag im Profil unter KI-Zugang einen Schlüssel ein.':e&&e.code==='nokey'?'Die KI ist auf dem Server noch nicht eingerichtet.':e&&e.code==='badkey'?'Der KI-Schlüssel ist ungültig. Prüfe ihn im Profil.'
       : e&&e.code==='limit'?AI_LIMIT_MSG : e&&e.code==='rate_limited'?'Gerade zu viele Anfragen – versuch es in einer Minute nochmal.'
       : e&&e.code==='empty'?'Daraus konnte ich keine Lebensmittel erkennen. Formulier es etwas genauer, z. B. mit Menge.'
-      : 'Die Schätzung hat nicht geklappt. Versuch es nochmal oder nutze die Datenbank.';
+      : 'Die Schätzung hat nicht geklappt. Versuch es nochmal oder nutze die Datenbank.'+(AI_LASTERR?`<br><small style="opacity:.6">Fehler: ${esc(AI_LASTERR)}</small>`:'');
   }
   FS.busy=false; if($('#sheet-root .sheet')) drawFoodSheet();
 }
@@ -1520,6 +1533,52 @@ function drawCexForm(){ const sh=$('#sheet-root .sheet'); if(!sh) return;
   <div class="grid3">${num('cx-kg','Gewicht kg',CX.kg,'0 = ohne','decimal')}${num('cx-sets','Sätze',CX.sets,'3','numeric')}${num('cx-reps','Wdh.',CX.reps,'10','numeric')}</div>
   <button class="btn lime block" style="margin-top:14px" data-act="cx-save">${CX.from==='picker'?'Speichern & hinzufügen':'Speichern'}</button>
   ${CX.id?`<button class="btn ghost block" style="margin-top:8px;color:var(--red)" data-act="cx-del" data-id="${CX.id}">Übung löschen</button>`:CX.from==='picker'?`<button class="btn ghost block" style="margin-top:8px" data-act="cx-back">Zurück</button>`:''}`; }
+
+/* ===== Calisthenics ===== */
+const CALI_EX=[{id:'push',n:'Liegestütze'},{id:'pull',n:'Klimmzüge'},{id:'dip',n:'Dips'},{id:'squat',n:'Kniebeugen'},{id:'sit',n:'Sit-ups'},{id:'burpee',n:'Burpees'},{id:'plank',n:'Plank',sec:1}];
+let CALI_OPEN=null;
+function caliD(){ if(!S.cali||!S.cali.d) S.cali={d:{}}; return S.cali.d; }
+function caliTot(k,id){ const d=caliD()[k]; return d&&d[id]?d[id].reduce((a,b)=>a+b,0):0; }
+function caliStats(id){ const D=caliD(), t=today(); const keys=Object.keys(D).filter(k=>caliTot(k,id)>0).sort();
+  const prev=keys.filter(k=>k<t).pop(); const last=prev?caliTot(prev,id):0;
+  const best=keys.filter(k=>k<t).reduce((m,k)=>Math.max(m,caliTot(k,id)),0);
+  const now=caliTot(t,id); const goal=last?last+(CALI_EX.find(e=>e.id===id).sec?5:1):0;
+  const dayAgo=prev?Math.round((parseKey(t)-parseKey(prev))/864e5):0;
+  return {now,last,best,goal,prev,dayAgo,sets:(D[t]&&D[t][id])||[]}; }
+function caliStreak(){ const D=caliD(); let n=0; const d=new Date(); if(!Object.values(D[dkey(d)]||{}).some(a=>a.length)) d.setDate(d.getDate()-1);
+  while(Object.values(D[dkey(d)]||{}).some(a=>a.length)){ n++; d.setDate(d.getDate()-1); } return n; }
+function caliWeek(id){ const out=[]; const d=new Date(); d.setDate(d.getDate()-6); for(let i=0;i<7;i++){ out.push({k:dkey(d),v:caliTot(dkey(d),id),l:'MDMDFSS'[(d.getDay()+6)%7]}); d.setDate(d.getDate()+1); } return out; }
+function caliHtml(){ const t=today(); const st=caliStreak();
+  const todayAll=CALI_EX.filter(e=>!e.sec).reduce((a,e)=>a+caliTot(t,e.id),0);
+  const beaten=CALI_EX.filter(e=>{const x=caliStats(e.id); return x.goal&&x.now>=x.goal;}).length;
+  const head=`<div class="card" style="padding:18px 18px 16px"><div class="stats3"><div class="stat"><div class="v num">${fmt(todayAll)}</div><small>Wdh. heute</small></div><div class="stat"><div class="v num" style="color:var(--lime)">${st}</div><small>${st===1?'Tag':'Tage'} Serie</small></div><div class="stat"><div class="v num">${beaten}</div><small>Ziele geschafft</small></div></div>
+    <p class="hint" style="margin:12px 0 0">Dein Ziel ist immer: eine Wiederholung mehr als beim letzten Mal (Plank: 5 Sekunden mehr).</p></div>`;
+  return head+`<div class="list" style="margin-top:12px;display:grid;gap:10px">${CALI_EX.map(e=>caliCard(e)).join('')}</div>`; }
+function caliCard(e){ const x=caliStats(e.id), u=e.sec?'s':'', op=CALI_OPEN===e.id; const done=x.goal&&x.now>=x.goal, rec=x.best&&x.now>x.best;
+  const pct=x.goal?Math.min(100,x.now/x.goal*100):(x.now?100:0); const wk=caliWeek(e.id), mx=Math.max(1,...wk.map(w=>w.v),x.goal);
+  const sub=x.goal?(done?(rec?'Neuer Rekord!':'Ziel geschafft'):`Ziel heute: ${x.goal}${u} · noch ${x.goal-x.now}${u}`):(x.now?'Erster Eintrag – stark!':'Noch kein Eintrag – leg los');
+  const steps=e.sec?[10,30,60]:[1,5,10];
+  return `<div class="card cali ${done?'done':''}" style="padding:16px">
+   <button class="cali-h" data-act="cali-open" data-id="${e.id}" aria-expanded="${op}"><span class="m"><b>${e.n}</b><small style="${done?'color:var(--lime)':''}">${sub}</small></span><span class="cali-n num">${x.now}<small>${x.goal?' / '+x.goal:''}${u}</small></span></button>
+   <div class="cali-bar"><i style="width:${pct}%"></i></div>
+   ${op?`<div class="cali-body">
+     <div class="cali-meta"><span>Letztes Mal <b>${x.last?x.last+u:'–'}</b>${x.prev?` <small>(${x.dayAgo===1?'gestern':'vor '+x.dayAgo+' T.'})</small>`:''}</span><span>Rekord <b>${Math.max(x.best,x.now)?Math.max(x.best,x.now)+u:'–'}</b></span></div>
+     <div class="cali-week">${wk.map(w=>`<div><i style="height:${Math.max(w.v?8:2,w.v/mx*100)}%;${w.k===today()?'background:var(--lime)':''}"></i><small>${w.l}</small></div>`).join('')}</div>
+     <div class="cali-add">${steps.map(n=>`<button class="btn ghost" data-act="cali-add" data-id="${e.id}" data-n="${n}">+${n}${u}</button>`).join('')}</div>
+     <div class="grid2" style="grid-template-columns:1fr auto;margin-top:8px"><input class="inp" id="cali-in-${e.id}" type="number" inputmode="numeric" min="1" placeholder="${e.sec?'Sekunden':'Wiederholungen'} eintragen"><button class="btn lime" style="height:48px;padding:0 18px" data-act="cali-add" data-id="${e.id}">Satz</button></div>
+     ${x.sets.length?`<div class="cali-sets"><span>Heute: ${x.sets.map(v=>v+u).join(' · ')}</span><button class="link" data-act="cali-undo" data-id="${e.id}">Letzten löschen</button></div>`:''}
+   </div>`:''}</div>`; }
+const CALI_ACTS={
+  'cali-open':el=>{ CALI_OPEN=CALI_OPEN===el.dataset.id?null:el.dataset.id; renderGym(); },
+  'cali-add':el=>{ const id=el.dataset.id; let n=+el.dataset.n; if(!n){ const i=$('#cali-in-'+id); n=Math.round(+(i&&i.value)); if(!(n>0)){ i&&bad(i); return; } }
+    if(n>2000) return; const before=caliStats(id); const D=caliD(), t=today(); D[t]=D[t]||{}; (D[t][id]=D[t][id]||[]).push(n); touch('profile');
+    const x=caliStats(id); try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+    if(x.best&&before.now<=x.best&&x.now>x.best) toast('Neuer Rekord: '+x.now+(CALI_EX.find(e=>e.id===id).sec?' s':''));
+    else if(x.goal&&before.now<x.goal&&x.now>=x.goal) toast('Ziel geschafft – besser als letztes Mal');
+    renderGym(); },
+  'cali-undo':el=>{ const id=el.dataset.id, D=caliD(), t=today(); if(D[t]&&D[t][id]&&D[t][id].length){ D[t][id].pop(); if(!D[t][id].length) delete D[t][id]; touch('profile'); renderGym(); } }
+};
+
 function cexCard(){ const L=S.cex||[]; return `<div class="card" style="margin-top:12px;padding:16px">
   <div class="between"><b style="font-size:14px">Meine Übungen</b><button class="link" style="padding:0" data-act="cx-open">${I.plus} Neue Übung</button></div>
   ${L.length?`<div class="list" style="margin-top:6px">${L.map(e=>`<button class="li" data-act="cx-edit" data-id="${e.id}"><span class="av" style="color:var(--lime)">${e.g==='Unterkörper'?I.low:e.g==='Oberkörper'?I.up:I.dumb}</span><span class="m"><b>${esc(e.n)}</b><small>${e.g} · ${cexLabel(e)}</small></span><span class="r dim">›</span></button>`).join('')}</div>`:`<p class="hint" style="margin:8px 0 0">Leg deine eigenen Übungen mit Gewicht, Sätzen und Wiederholungen an – sie stehen dann in jedem Training bereit.</p>`}
@@ -1620,11 +1679,11 @@ function updProfileRes(){ const el=$('#p-res'); if(!el) return; const T=targets(
 function adaptHtml(){ const a=adaptEst(); return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${a.ok?`<b>Aus deinen Daten:</b> Verbrauch ≈ <b>${fmt(a.tdee)} kcal</b> <span class="dim">(Formel ${fmt(a.formula)})</span><br><span class="dim">${a.days} Tage Ø ${fmt(a.intake)} kcal · Gewicht ${a.slope>=0?'+':''}${r1(a.slope*7).toLocaleString('de-DE')} kg/Woche</span><br><button class="chip ${S.profile.adapt?'on-lime':''}" style="margin-top:8px" data-act="adapt">${S.profile.adapt?'✓ Ziel passt sich automatisch an':'Ziel automatisch anpassen'}</button>`:`<b>Automatische Anpassung</b><br><span class="dim">Sobald genug Daten da sind, berechnet FORGE deinen echten Verbrauch. Noch nötig in den letzten 4 Wochen: ${Math.min(a.days,10)}/10 Tage Essen · ${Math.min(a.w,3)}/3 Gewichtseinträge über mind. 10 Tage.</span>`}</div>`; }
 
 /* ================= RÜCKGÄNGIG ================= */
-const PFIELDS=['profile','custom','templates','active','body','fav','meals','plan','avail','cex','recipes'];
+const PFIELDS=['profile','custom','templates','active','body','fav','meals','plan','avail','cex','recipes','cali'];
 let UNDO=null;
 function snapKey(k){ if(k==='profile'){ const o={}; PFIELDS.forEach(f=>o[f]=clone(S[f]??null)); return o; }
   if(k[0]==='d') return clone(S.days[k.slice(1)]??null); if(k.startsWith('ph')) return clone(S.photos[k.slice(2)]??null); return null; }
-function restoreKey(k,v){ if(k==='profile'){ PFIELDS.forEach(f=>S[f]=v[f]); if(!Array.isArray(S.recipes)) S.recipes=[]; return; }
+function restoreKey(k,v){ if(k==='profile'){ PFIELDS.forEach(f=>S[f]=v[f]); if(!Array.isArray(S.recipes)) S.recipes=[]; if(!S.cali||!S.cali.d) S.cali={d:{}}; return; }
   if(k[0]==='d'){ if(v) S.days[k.slice(1)]=v; else delete S.days[k.slice(1)]; return; }
   if(k.startsWith('ph')){ if(v) S.photos[k.slice(2)]=v; else delete S.photos[k.slice(2)]; } }
 function undoable(keys,mutate,msg){ const snaps=keys.map(k=>[k,snapKey(k)]); mutate(); keys.forEach(touch); renderAll();
@@ -2160,17 +2219,30 @@ document.addEventListener('input',e=>{ const el=e.target.closest('[data-in]'); i
 document.addEventListener('change',e=>{ const el=e.target.closest('select[data-in]'); if(el&&IN[el.dataset.in]) IN[el.dataset.in](el,e); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#sheet-root').classList.contains('open')) closeSheet(); });
 
+function aiPickModels(vision){
+  const pref=vision?['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','qwen/qwen3.8-27b','qwen/qwen3.6-27b']:['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3-32b','llama-3.1-8b-instant','qwen/qwen3.8-27b'];
+  const av=AI_MODELS; if(!av) return pref;
+  const ok=id=>/^(llama|meta-llama|qwen|openai\/gpt-oss|moonshotai|deepseek)/.test(id)&&!/guard|whisper|tts|prompt|safeguard|compound/i.test(id);
+  const vis=id=>/llama-4|vision|vl|scout|maverick|qwen3\.[6-9]|qwen-?vl/i.test(id);
+  let L=pref.filter(m=>av.includes(m)); const rest=av.filter(m=>ok(m)&&!L.includes(m)&&(!vision||vis(m)));
+  L=L.concat(rest); return (L.length?L:pref).slice(0,5); }
+async function aiLoadOwnModels(){ const own=groqKey(); if(!own||AI_MODELS) return; try{ const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{'Authorization':'Bearer '+own}}); if(r.status===401) throw {code:'badkey'}; if(r.ok){ const j=await r.json(); AI_MODELS=(j.data||[]).filter(m=>m.active!==false).map(m=>m.id); } }catch(e){ if(e&&e.code) throw e; } }
 async function groqJSON(content,vision){
-  const models=vision?['qwen/qwen3.8-27b','qwen/qwen3.6-27b','meta-llama/llama-4-scout-17b-16e-instruct']:['llama-3.3-70b-versatile','openai/gpt-oss-120b','qwen/qwen3.8-27b'];
-  let last={code:'http'}; if(!groqKey()) aiCountUse();
+  await aiLoadOwnModels();
+  const models=aiPickModels(vision);
+  let last={code:'http'}; AI_LASTERR=''; if(!groqKey()) aiCountUse();
   for(const m of models){
-    let res; const own=groqKey(), body=JSON.stringify({model:m,temperature:0.2,max_tokens:2000,response_format:{type:'json_object'},messages:[{role:'user',content}]});
-    try{ res=own?await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+own},body}):await fetch('/api/groq',{method:'POST',headers:{'Content-Type':'application/json'},body}); }catch(e){ throw {code:'net'}; }
-    if(!own&&(res.status===404||res.status===500)){ let t=''; try{t=await res.clone().text()}catch(e){} if(res.status===404||/GROQ_API_KEY/.test(t)){ PROXY_OK=false; AI_OK=!!groqKey(); throw {code:'nokey'}; } } if(res.status===401) throw {code:'badkey'}; if(res.status===429) throw {code:'rate_limited'};
-    if(!res.ok){ last={code:'http'}; continue; }
+    let res; const own=groqKey(); const mk=rf=>JSON.stringify(Object.assign({model:m,temperature:0.2,max_tokens:2000,messages:[{role:'user',content}]},rf?{response_format:{type:'json_object'}}:{}));
+    const go=bd=>own?fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+own},body:bd}):fetch('/api/groq',{method:'POST',headers:{'Content-Type':'application/json'},body:bd});
+    try{ res=await go(mk(true)); if(own&&res.status===400) res=await go(mk(false)); }catch(e){ throw {code:'net'}; }
+    if(!own&&(res.status===404||res.status===500)){ let t=''; try{t=await res.clone().text()}catch(e){} if(res.status===404||/GROQ_API_KEY/.test(t)){ PROXY_OK=false; AI_OK=!!groqKey(); throw {code:'nokey'}; } }
+    if(res.status===401) throw {code:'badkey'}; if(res.status===429){ last={code:'rate_limited'}; continue; }
+    if(!res.ok){ let t=''; try{ const j=await res.json(); t=(j.error&&(j.error.message||j.error))||''; }catch(e){} AI_LASTERR=res.status+(t?' · '+String(t).slice(0,120):''); last={code:'http'}; if(res.status===403&&/Origin/.test(t)) break; continue; }
     const j=await res.json(); const txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
     try{ return JSON.parse(txt); }catch(e){ const mm=txt.replace(/<think>[\s\S]*?<\/think>/g,'').match(/\{[\s\S]*\}/); if(mm){ try{ return JSON.parse(mm[0]); }catch(_){} } }
+    AI_LASTERR='Antwort war kein JSON ('+m+')';
   }
+  if(last.code==='http'&&AI_KEYERR===401) throw {code:'badkey'};
   throw last;
 }
 document.addEventListener('touchend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('#sheet-root textarea,#sheet-root input:not([type=file])')&&document.activeElement!==t){ t.focus(); } },{passive:true});
@@ -2335,13 +2407,14 @@ ${hist?'Bisheriger Chat:\n'+hist+'\n':''}Frage des Nutzers: """${q}"""
 Antworte ausschließlich mit JSON in genau diesem Format: {"answer":"deine Antwort"}`;
   let ans, err;
   try{ const v=await groqJSON(prompt,false); ans=String((v&&(v.answer||v.antwort||v.text))||'').trim(); if(!ans) throw {code:'empty'}; }
-  catch(e){ err=e&&e.code==='limit'?AI_LIMIT_MSG:e&&e.code==='rate_limited'?'Gerade zu viele Anfragen – versuch es in einer Minute nochmal.':e&&e.code==='badkey'?'Der KI-Schlüssel ist ungültig. Prüfe ihn im Profil unter KI-Zugang.':e&&e.code==='net'?'Keine Verbindung. Prüfe dein Internet und versuch es nochmal.':e&&e.code==='empty'?'Dazu habe ich keine Antwort bekommen. Formulier die Frage etwas anders.':'Der Coach ist gerade nicht erreichbar. Versuch es gleich nochmal.'; }
+  catch(e){ err=e&&e.code==='limit'?AI_LIMIT_MSG:e&&e.code==='rate_limited'?'Gerade zu viele Anfragen – versuch es in einer Minute nochmal.':e&&e.code==='badkey'?'Der KI-Schlüssel ist ungültig. Prüfe ihn im Profil unter KI-Zugang.':e&&e.code==='net'?'Keine Verbindung. Prüfe dein Internet und versuch es nochmal.':e&&e.code==='empty'?'Dazu habe ich keine Antwort bekommen. Formulier die Frage etwas anders.':'Der Coach ist gerade nicht erreichbar. Versuch es gleich nochmal.'+(AI_LASTERR?' (Fehler: '+AI_LASTERR+')':''); }
   COACH.busy=false; COACH.msgs.push(err?{r:'e',t:err}:{r:'a',t:ans}); COACH.msgs=COACH.msgs.slice(-10); coachDraw(); }
 Object.assign(A,{ coach:()=>{ const open=$('#sheet-root').classList.contains('open'); if(open){ closeSheet(); setTimeout(openCoach,320); } else openCoach(); },
   'co-q':el=>coachAsk(el.dataset.q), 'co-send':()=>coachAsk(($('#co-in')||{}).value) });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.id==='co-in'){ e.preventDefault(); coachAsk(e.target.value); } });
 
 /* ================= START ================= */
+Object.assign(A,CALI_ACTS);
 (function boot(){ const h=(location.hash||'').slice(1); go(['home','gym','food'].includes(h)?h:'home'); if(S.active) startTicker(); initCloud(); if(ACC){ setSync(!!ACC.last); accPull(true); } else { let sk=null; try{sk=localStorage.getItem('forge.skipLogin')}catch(e){} if(!sk) showWelcome(); } if(h==='fazit') setTimeout(()=>openFazit(),300); else setTimeout(fazitAuto,800); if(PUSHK) setTimeout(()=>pushWrite(),3000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ accPull(); setTimeout(fazitAuto,500); } else if(PUSHK) pushWrite(); else if(ACC&&accT){ clearTimeout(accT); accPush(); } });
   try{ if('serviceWorker' in navigator && window.top===window && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} })();
 </script>
