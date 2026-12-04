@@ -214,7 +214,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px;resize:vertical;line-heigh
 .seg button{height:36px;border-radius:10px;font-size:13px;font-weight:800;color:var(--tx2)}
 .seg button.on{background:var(--s3);color:var(--tx)}
 .foodlist{max-height:52vh;overflow-y:auto;margin:0 -4px;padding:0 4px}
-.amount{display:flex;gap:10px;align-items:stretch}
+.amount{display:flex;gap:10px;align-items:stretch}.amount .inp{flex:1;min-width:0}.amount .unit{flex:none;display:flex;align-items:center;padding:0 16px;white-space:nowrap}
 .amount .inp{font-family:var(--display);font-size:28px;font-weight:700;height:58px;text-align:center}
 .unit{display:grid;place-items:center;padding:0 14px;border-radius:12px;background:var(--s2);border:1px solid var(--line2);font-weight:800;color:var(--tx2);min-width:64px}
 .nut{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
@@ -696,6 +696,10 @@ html.desk #welcome{position:absolute}
 .cali-week i{display:block;width:100%;max-width:22px;border-radius:5px;background:rgba(244,237,224,.25)}.cali-week small{font-size:10.5px;color:var(--mut)}
 .cali-add{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cali-add .btn{height:48px}
 .cali-sets{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+/* Bearbeiten-Dock im Essen-Sheet */
+.fs-dock{position:sticky;bottom:calc(16px + var(--safe-b));z-index:4;display:grid;gap:8px;margin-top:16px;background:#17264A;box-shadow:0 0 0 10px #17264A,0 -6px 22px 14px #17264A}
+.sheet .fs-dock [data-act=fs-add]{position:static;margin:0;box-shadow:none!important}
+.sheet .fs-dock .btn{height:52px}
 </style>
 </head>
 <body>
@@ -1458,7 +1462,7 @@ function drawFoodSheet(){
       <div class="chips" style="margin-top:10px">${f.pg?`<button class="chip" data-act="fs-g" data-g="${f.pg}">${esc(f.pl||'1 Portion')} · ${f.pg} g</button><button class="chip" data-act="fs-g" data-g="${f.pg*2}">2× · ${f.pg*2} g</button>`:''}${[50,100,150,200,300].map(x=>`<button class="chip" data-act="fs-g" data-g="${x}">${x} g</button>`).join('')}</div>
       <div class="nut" id="fs-nut"></div>
       ${FS.rc?'':mealChips()}
-      <button class="btn orange block" data-act="fs-add" style="${FS.rc?'margin-top:14px':''}">${I.plus} ${FS.rc?'Zum Rezept hinzufügen':'Zu '+MEALS.find(m=>m[0]===FS.meal)[1]+' hinzufügen'}</button>
+      ${FS.editId?`<div class="fs-dock"><button class="btn orange block" data-act="fs-add">Änderung speichern</button><button class="btn danger block" data-act="fs-del-entry">Eintrag löschen</button></div>`:`<button class="btn orange block" data-act="fs-add" style="${FS.rc?'margin-top:14px':''}">${I.plus} ${FS.rc?'Zum Rezept hinzufügen':'Zu '+MEALS.find(m=>m[0]===FS.meal)[1]+' hinzufügen'}</button>`}
       ${f.custom?`<button class="btn danger block" style="margin-top:8px" data-act="fs-delcustom">Eigenes Lebensmittel löschen</button>`:''}`;
     updNut(); return; }
   const seg=`<div class="seg"><button class="${FS.tab==='db'?'on':''}" data-act="fs-tab" data-t="db">Datenbank</button><button class="${FS.tab==='ai'?'on':''}" data-act="fs-tab" data-t="ai">✦ KI</button><button class="${FS.tab==='own'?'on':''}" data-act="fs-tab" data-t="own">Eigenes</button><button class="${FS.tab==='rec'?'on':''}" data-act="fs-tab" data-t="rec">Rezepte</button></div>`;
@@ -2115,7 +2119,7 @@ const A={
   'fs-pick':el=>{ const id=el.dataset.id; const f=FS.lookup[id]||OFFC[id]||(S.custom.find(c=>c.id===id)?{...S.custom.find(c=>c.id===id),custom:true}:FOODS.find(x=>x.id===id)); if(!f) return; FS.sel=f; FS.g=f.pg||100; drawFoodSheet(); },
   'fs-back':()=>{ FS.sel=null; FS.editId=null; drawFoodSheet(); if(FS.rc&&FS.rpick){ const q=$('#rc-q'); if(q) q.focus(); } },
   'fs-g':el=>{ FS.g=+el.dataset.g; $('#fs-g').value=FS.g; updNut(); },
-  'fs-meal':el=>{ FS.meal=el.dataset.m; el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on-orange',c===el)); const b=$('[data-act="fs-add"]'); if(b) b.innerHTML=I.plus+' Zu '+MEALS.find(m=>m[0]===FS.meal)[1]+' hinzufügen'; },
+  'fs-meal':el=>{ FS.meal=el.dataset.m; el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on-orange',c===el)); const b=$('[data-act="fs-add"]'); if(b&&!FS.editId) b.innerHTML=I.plus+' Zu '+MEALS.find(m=>m[0]===FS.meal)[1]+' hinzufügen'; },
   'fs-add':()=>{ const f=FS.sel, g=+FS.g; if(!(g>0)){bad($('#fs-g'));return}
     if(FS.rc){ FS.rc.items.push({n:f.n,g,k:f.k,p:f.p,c:f.c,f:f.f,z:zOf(f)}); FS.sel=null; FS.rpick=false; FS.tab='rec'; drawFoodSheet(); return; }
     const d=ensureDay(FOOD_DAY);
@@ -2128,10 +2132,8 @@ const A={
     S.custom.unshift(f); touch('profile'); FS.sel={...f,custom:true}; FS.g=f.pg; drawFoodSheet(); },
   'food-edit':el=>{ const d=getDay(FOOD_DAY); const e=d.food.find(x=>x.id===el.dataset.id); if(!e) return;
     FS={meal:e.meal,tab:'db',q:'',sel:{n:e.n,k:e.k,p:e.p,c:e.c,f:e.f},g:e.g,editId:e.id}; openSheet(''); drawFoodSheet();
-    const sh=$('#sheet-root .sheet'); const b=sh.querySelector('[data-act="fs-add"]'); b.innerHTML='Änderung speichern';
-    const del=document.createElement('button'); del.className='btn danger block'; del.style.marginTop='8px'; del.textContent='Eintrag löschen';
-    del.onclick=()=>{ const dk=FOOD_DAY; closeSheet(); undoable(['d'+dk],()=>{ const dd=ensureDay(dk); dd.food=dd.food.filter(x=>x.id!==e.id); },'Eintrag gelöscht'); }; sh.appendChild(del);
-    sh.querySelector('[data-act="fs-back"]').style.visibility='hidden'; },
+    const sh=$('#sheet-root .sheet'); sh.querySelector('[data-act="fs-back"]').style.visibility='hidden'; },
+  'fs-del-entry':()=>{ const dk=FOOD_DAY, id=FS&&FS.editId; if(!id) return; closeSheet(); undoable(['d'+dk],()=>{ const dd=ensureDay(dk); dd.food=dd.food.filter(x=>x.id!==id); },'Eintrag gelöscht'); },
   fday:el=>{ const d=parseKey(FOOD_DAY); d.setDate(d.getDate()+(+el.dataset.d)); const k=dkey(d); if(k>today()) return; FOOD_DAY=k; renderFood(); },
   water:el=>{ const d=ensureDay(FOOD_DAY); d.water=Math.max(0,(d.water||0)+(+el.dataset.v)); touch('d'+FOOD_DAY); renderFood(); },
   'ai-run':()=>runAI(),
