@@ -700,6 +700,7 @@ html.desk #welcome{position:absolute}
 .fs-dock{position:sticky;bottom:calc(16px + var(--safe-b));z-index:4;display:grid;gap:8px;margin-top:16px;background:#17264A;box-shadow:0 0 0 10px #17264A,0 -6px 22px 14px #17264A}
 .sheet .fs-dock [data-act=fs-add]{position:static;margin:0;box-shadow:none!important}
 .sheet .fs-dock .btn{height:52px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}.fld small{font-size:12.5px;color:var(--mut)}.fld .inp{height:50px;min-width:0;width:100%}
 </style>
 </head>
 <body>
@@ -1330,6 +1331,7 @@ function renderGym(){
       <div class="between" style="align-items:flex-start"><span><span class="lab" style="display:block">${pt?(doneT?'Heute erledigt':'Heute'+(S.plan?' · ca. '+S.plan.len+' min':'')):'Freies Training'}</span><span class="g-name">${pt?esc(pt.n):'Los geht’s'}</span></span>${hist0?`<span class="lab" style="text-align:right">zuletzt<br><b style="color:var(--tx);font-weight:600">${ago}</b></span>`:''}</div>
       ${pt?`<div class="gchips">${[...new Set(pt.ex.map(x=>EX[x.eid]&&EX[x.eid].g).filter(Boolean))].slice(0,4).map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}
       <button class="btn coral block" data-act="w-start"${pt&&!doneT?` data-tpl="${pt.id}"`:''}>${pt&&!doneT?'Training starten':'Freies Training starten'}</button>
+      <button class="btn ghost block" style="margin-top:8px;height:46px" data-act="w-past">Vergessenes Training nachtragen</button>
     </div>`;
     const tplRow=`<div class="g-sec"><span>Vorlagen</span><button class="link" data-act="tpl-manage">Bearbeiten</button></div>
       <div class="tplrow">${tpls.map((t,i)=>`<button class="${i===0?'cream':''}" data-act="w-start" data-tpl="${t.id}"><small>${t.ex.length} Übungen</small><b>${esc(t.n)}</b></button>`).join('')}</div>`;
@@ -1378,7 +1380,7 @@ function renderActive(){
   const A=S.active;
   $('#v-gym').innerHTML=`
   <div class="wk-head">
-    <div class="between"><span class="tag lime"><span class="pulse"></span>Training läuft</span><button class="link red" style="padding:6px 0" data-act="w-cancel">Verwerfen</button></div>
+    <div class="between"><span class="tag lime">${A.past?"Wird nachgetragen":"<span class=\"pulse\"></span>Training läuft"}</span><button class="link red" style="padding:6px 0" data-act="w-cancel">Verwerfen</button></div>
     <input class="wk-name" value="${esc(A.name)}" data-in="wname" aria-label="Name des Trainings" style="margin-top:4px">
     <div class="wk-stats">
       <div><div class="v num" id="wtimer">${mmss((Date.now()-A.start)/1000)}</div><small>Zeit</small></div>
@@ -2073,6 +2075,11 @@ const A={
     <div class="info" style="margin-top:10px"><b>Cardio</b><br>(MET je nach Intensität − 1) × Körpergewicht × Stunden – nach dem Compendium of Physical Activities.</div>
     <div class="info" style="margin-top:10px">Angezeigt werden <b>aktive kcal</b> – also nur, was du zusätzlich zum Ruheumsatz verbrennst. So zählst du nichts doppelt, wenn das Training zu deinem Tagesbudget addiert wird. Alle Werte sind Schätzungen (±20 %).</div>`),
   'w-start':el=>startWorkout(el.dataset.tpl),
+  'w-past':()=>{ if(S.active){ toast('Beende zuerst das laufende Training'); return; } const tpls=[...BASE_TPL,...S.templates];
+    openSheet(`<div class="sheet-h"><h2>Training nachtragen</h2><button class="x" data-act="close-sheet" aria-label="Schließen">${I.x}</button></div>
+      <p class="hint" style="margin:0 0 12px">Wähle, was du gemacht hast. Hake die Sätze ab und tippe auf „Beenden“. Dort stellst du Datum und Dauer ein.</p>
+      <div class="list" style="display:grid;gap:8px"><button class="btn ghost block" data-act="w-past-go">Freies Training</button>${(tpls||[]).map(t=>`<button class="btn ghost block" data-act="w-past-go" data-tpl="${t.id}">${esc(t.n)}</button>`).join('')}</div>`); },
+  'w-past-go':el=>{ closeSheet(); startWorkout(el.dataset.tpl); if(S.active){ S.active.past=true; if(!el.dataset.tpl) S.active.name='Nachgetragenes Training'; touch('profile'); renderGym(); } },
   'ex-pick':()=>openExPicker(),
   'pk-g':el=>{PICK.g=el.dataset.g; drawPicker()},
   'pk-add':el=>{ const eid=el.dataset.id; if(PICK.mode==='ed'){ const o=edObj(); if(o){ o.ex.push({eid,...scheme(S.plan?.goal||'muscle',eid)}); touch('profile'); } openSheet(''); drawEditor(); return; } S.active.ex.push({eid,sets:newSets(eid)}); touch('profile'); closeSheet(); renderActive(); setTimeout(()=>{const c=document.querySelectorAll('.exc'); c[c.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})},60); },
@@ -2097,13 +2104,17 @@ const A={
     const k=sum(done,e=>exKcal(e)), v=sum(done,e=>exVol(e)), n=sum(done,e=>e.sets.length), dur=(Date.now()-Ac.start)/1000;
     const isBase=!!findTpl(Ac.tpl);
     openSheet(`<div class="sheet-h"><h2>Starke Leistung </h2><button class="x" data-act="close-sheet" aria-label="Schließen">${I.x}</button></div>
-      <div class="stats3"><div class="stat"><div class="v num">${hhmm(dur)}</div><small>Dauer</small></div><div class="stat"><div class="v num" style="color:var(--lime)">${fmt(k)}</div><small>kcal aktiv</small></div><div class="stat"><div class="v num">${fmt(v)}</div><small>kg Volumen</small></div></div>
+      <div class="stats3"><div class="stat"><div class="v num">${Ac.past?'–':hhmm(dur)}</div><small>Dauer</small></div><div class="stat"><div class="v num" style="color:var(--lime)">${fmt(k)}</div><small>kcal aktiv</small></div><div class="stat"><div class="v num">${fmt(v)}</div><small>kg Volumen</small></div></div>
       <div class="info" style="margin-top:12px">${done.map(e=>`<b>${esc(EX[e.eid].n)}</b> · ${e.sets.length} ${EX[e.eid].t==='cardio'?'× '+sum(e.sets,s=>+s.min)+' min':'Sätze'}`).join('<br>')}</div>
       ${!isBase?`<label class="row" style="margin:16px 0 6px;min-height:44px;gap:10px;font-weight:700;font-size:14px"><input type="checkbox" id="save-tpl" style="width:20px;height:20px;accent-color:#FF6B59"> Als Vorlage „${esc(Ac.name)}“ speichern</label>`:''}
+      <div class="grid2" style="margin-top:14px"><label class="fld"><small>Datum</small><input class="inp" type="date" id="fin-date" max="${today()}" value="${Ac.past?(()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)})():today()}"></label>
+      <label class="fld"><small>Dauer (min)</small><input class="inp" type="number" inputmode="numeric" id="fin-min" min="1" max="600" value="${Ac.past?60:Math.max(1,Math.round(dur/60))}"></label></div>
       <button class="btn lime block" style="margin-top:18px" id="fin-ok">Training speichern</button>`);
-    $('#fin-ok').onclick=()=>{ const tk=today(); ensureDay(tk).workouts.push({id:Ac.id,name:Ac.name,start:Ac.start,end:Date.now(),dur,kcal:r0(k),vol:r0(v),sets:n,ex:done});
+    $('#fin-ok').onclick=()=>{ const dv=$('#fin-date').value, tk=(dv&&dv<=today())?dv:today(); const mins=Math.max(1,Math.min(600,+$('#fin-min').value||Math.round(dur/60)||1)); const dur2=mins*60;
+      const st=tk===today()&&!Ac.past?Ac.start:(()=>{const d=parseKey(tk); d.setHours(18,0,0,0); return +d})();
+      ensureDay(tk).workouts.push({id:Ac.id,name:Ac.name,start:st,end:st+dur2*1000,dur:dur2,kcal:r0(k),vol:r0(v),sets:n,ex:done,past:tk!==today()||undefined});
       if($('#save-tpl')?.checked) S.templates.push({id:'t'+rid(),n:Ac.name,ex:done.map(e=>({eid:e.eid,sets:workSets(e.sets).length||e.sets.length,lo:e.target?.lo||8,hi:e.target?.hi||12}))});
-      S.active=null; stopRest(); clearInterval(ticker); touch('d'+tk); touch('profile'); closeSheet(); renderGym(); toast(`Gespeichert · ${fmt(k)} kcal verbrannt `); };
+      S.active=null; stopRest(); clearInterval(ticker); touch('d'+tk); touch('profile'); closeSheet(); renderGym(); toast(tk===today()?`Gespeichert · ${fmt(k)} kcal verbrannt`:`Nachgetragen für ${tk.split('-').reverse().slice(0,2).join('.')}.`); };
   },
   'w-detail':el=>{ const w=getDay(el.dataset.day).workouts.find(x=>x.id===el.dataset.id); if(!w) return;
     openSheet(`<div class="sheet-h"><div><h2>${esc(w.name)}</h2><div class="hint">${dayLabel(el.dataset.day)} · ${hhmm(w.dur)}</div></div><button class="x" data-act="close-sheet" aria-label="Schließen">${I.x}</button></div>
