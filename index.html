@@ -701,6 +701,7 @@ html.desk #welcome{position:absolute}
 .sheet .fs-dock [data-act=fs-add]{position:static;margin:0;box-shadow:none!important}
 .sheet .fs-dock .btn{height:52px}
 .fld{display:flex;flex-direction:column;gap:6px;min-width:0}.fld small{font-size:12.5px;color:var(--mut)}.fld .inp{height:50px;min-width:0;width:100%}
+/*@extra*/
 .sheet>.btn.danger:last-child{position:static;box-shadow:none!important;margin-top:16px}
 /* Vorschlagsleiste über der Tastatur */
 #sugbar{position:fixed;left:50%;transform:translateX(-50%);z-index:90;display:none;gap:8px;padding:6px;border-radius:99px;background:rgba(23,38,74,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
@@ -2105,8 +2106,8 @@ const A={
     else s.done=false;
     touch('profile'); renderActive(); },
   'w-cancel':()=>{ stopRest(); clearInterval(ticker); undoable(['profile'],()=>{S.active=null},'Training verworfen'); const u=UNDO; if(u) UNDO=()=>{u(); startTicker();}; },
-  'w-finish':()=>{ stopRest(); const Ac=S.active; const filled=s=>(+s.reps>0)||(+s.sec>0)||(+s.min>0); const done=Ac.ex.map(e=>({eid:e.eid,target:e.target||null,sets:e.sets.filter(s=>s.done||(Ac.past&&filled(s)))})).filter(e=>e.sets.length);
-    if(!done.length){ toast(Ac.past?'Trag mindestens bei einem Satz Wiederholungen ein':'Hake mindestens einen Satz ab ✓'); return; }
+  'w-finish':()=>{ stopRest(); const Ac=S.active; const done=Ac.ex.map(e=>({eid:e.eid,target:e.target||null,sets:e.sets.filter(s=>s.done)})).filter(e=>e.sets.length);
+    if(!done.length){ toast('Hake mindestens einen Satz ab ✓'); return; }
     const k=sum(done,e=>exKcal(e)), v=sum(done,e=>exVol(e)), n=sum(done,e=>e.sets.length), dur=(Date.now()-Ac.start)/1000;
     const isBase=!!findTpl(Ac.tpl);
     openSheet(`<div class="sheet-h"><h2>Starke Leistung </h2><button class="x" data-act="close-sheet" aria-label="Schließen">${I.x}</button></div>
@@ -2234,25 +2235,6 @@ Object.assign(IN,{
   'ed-f':el=>{ const o=edObj(); if(!o) return; const x=o.ex[+el.dataset.i]; x[el.dataset.f]=Math.max(1,+el.value||1); touch('profile'); },
 });
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; const f=A[el.dataset.act]; if(f){ e.preventDefault(); f(el,e); } });
-/* Vorschlag: Wert vom vorherigen Satz direkt einfügen */
-(function(){ const bar=document.createElement('div'); bar.id='sugbar'; document.body.appendChild(bar); let cur=null;
-  const place=()=>{ const vv=window.visualViewport; const off=vv?(innerHeight-vv.height-vv.offsetTop):0; bar.style.bottom=Math.max(12,off+10)+'px'; };
-  const fmtv=(v,f)=>String(v).replace('.',',')+(f==='kg'?' kg':f==='reps'?' Wdh.':f==='sec'?' s':' min');
-  const fill=(el,v)=>{ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); };
-  function show(el){ cur=null; bar.classList.remove('on'); if(!S.active||el.value!=='') return; const i=+el.dataset.i, j=+el.dataset.j, f=el.dataset.f; const e=S.active.ex[i]; if(!e||j<1) return;
-    const pv=e.sets[j-1]; if(!pv||pv[f]==null||pv[f]==='') return; cur=el;
-    const other=f==='kg'?'reps':f==='reps'?'kg':null; const both=other&&pv[other]!=null&&e.sets[j][other]==null;
-    bar.innerHTML=`<button data-s="one">${fmtv(pv[f],f)} einfügen</button>${both?`<button class="g" data-s="both">Satz ${j} übernehmen</button>`:''}`;
-    place(); bar.classList.add('on'); }
-  bar.addEventListener('pointerdown',ev=>{ ev.preventDefault(); const b=ev.target.closest('button'); if(!b||!cur) return; const el=cur, i=+el.dataset.i, j=+el.dataset.j, f=el.dataset.f; const pv=S.active.ex[i].sets[j-1];
-    if(b.dataset.s==='both'){ const row=el.closest('tr'); ['kg','reps'].forEach(k=>{ const inp=row&&row.querySelector(`[data-f="${k}"]`); if(inp&&inp.value==='') fill(inp,pv[k]); }); }
-    else fill(el,pv[f]);
-    bar.classList.remove('on'); const nx=[...document.querySelectorAll('#v-gym input[data-in=set]')]; const k=nx.indexOf(el); const n=nx.slice(k+1).find(x=>x.value===''); if(n) n.focus(); else el.blur(); });
-  document.addEventListener('focusin',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input[data-in=set]')) show(el); });
-  document.addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches('input[data-in=set]'))) bar.classList.remove('on'); },60));
-  document.addEventListener('input',e=>{ if(cur&&e.target===cur&&cur.value!=='') bar.classList.remove('on'); });
-  if(window.visualViewport){ visualViewport.addEventListener('resize',place); visualViewport.addEventListener('scroll',place); }
-})();
 document.addEventListener('input',e=>{ const el=e.target.closest('[data-in]'); if(!el) return; const f=IN[el.dataset.in]; if(f) f(el,e); });
 document.addEventListener('change',e=>{ const el=e.target.closest('select[data-in]'); if(el&&IN[el.dataset.in]) IN[el.dataset.in](el,e); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#sheet-root').classList.contains('open')) closeSheet(); });
@@ -2455,6 +2437,29 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.
 Object.assign(A,CALI_ACTS);
 (function boot(){ const h=(location.hash||'').slice(1); go(['home','gym','food'].includes(h)?h:'home'); if(S.active) startTicker(); initCloud(); if(ACC){ setSync(!!ACC.last); accPull(true); } else { let sk=null; try{sk=localStorage.getItem('forge.skipLogin')}catch(e){} if(!sk) showWelcome(); } if(h==='fazit') setTimeout(()=>openFazit(),300); else setTimeout(fazitAuto,800); if(PUSHK) setTimeout(()=>pushWrite(),3000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ accPull(); setTimeout(fazitAuto,500); } else if(PUSHK) pushWrite(); else if(ACC&&accT){ clearTimeout(accT); accPush(); } });
   try{ if('serviceWorker' in navigator && window.top===window && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} })();
+
+//@extra
+/* Nachtragen: ausgefüllte Sätze zählen auch ohne Haken */
+(function(){ const wf=A['w-finish']; A['w-finish']=(...a)=>{ const Ac=S.active; if(Ac&&Ac.past) Ac.ex.forEach(e=>e.sets.forEach(s=>{ if(!s.done&&((+s.reps>0)||(+s.sec>0)||(+s.min>0))) s.done=true; })); return wf(...a); }; })();
+/* Vorschlag: Wert vom vorherigen Satz direkt einfügen */
+(function(){ const bar=document.createElement('div'); bar.id='sugbar'; document.body.appendChild(bar); let cur=null;
+  const place=()=>{ const vv=window.visualViewport; const off=vv?(innerHeight-vv.height-vv.offsetTop):0; bar.style.bottom=Math.max(12,off+10)+'px'; };
+  const fmtv=(v,f)=>String(v).replace('.',',')+(f==='kg'?' kg':f==='reps'?' Wdh.':f==='sec'?' s':' min');
+  const fill=(el,v)=>{ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); };
+  function show(el){ cur=null; bar.classList.remove('on'); if(!S.active||el.value!=='') return; const i=+el.dataset.i, j=+el.dataset.j, f=el.dataset.f; const e=S.active.ex[i]; if(!e||j<1) return;
+    const pv=e.sets[j-1]; if(!pv||pv[f]==null||pv[f]==='') return; cur=el;
+    const other=f==='kg'?'reps':f==='reps'?'kg':null; const both=other&&pv[other]!=null&&e.sets[j][other]==null;
+    bar.innerHTML=`<button data-s="one">${fmtv(pv[f],f)} einfügen</button>${both?`<button class="g" data-s="both">Satz ${j} übernehmen</button>`:''}`;
+    place(); bar.classList.add('on'); }
+  bar.addEventListener('pointerdown',ev=>{ ev.preventDefault(); const b=ev.target.closest('button'); if(!b||!cur) return; const el=cur, i=+el.dataset.i, j=+el.dataset.j, f=el.dataset.f; const pv=S.active.ex[i].sets[j-1];
+    if(b.dataset.s==='both'){ const row=el.closest('tr'); ['kg','reps'].forEach(k=>{ const inp=row&&row.querySelector(`[data-f="${k}"]`); if(inp&&inp.value==='') fill(inp,pv[k]); }); }
+    else fill(el,pv[f]);
+    bar.classList.remove('on'); const nx=[...document.querySelectorAll('#v-gym input[data-in=set]')]; const k=nx.indexOf(el); const n=nx.slice(k+1).find(x=>x.value===''); if(n) n.focus(); else el.blur(); });
+  document.addEventListener('focusin',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input[data-in=set]')) show(el); });
+  document.addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches('input[data-in=set]'))) bar.classList.remove('on'); },60));
+  document.addEventListener('input',e=>{ if(cur&&e.target===cur&&cur.value!=='') bar.classList.remove('on'); });
+  if(window.visualViewport){ visualViewport.addEventListener('resize',place); visualViewport.addEventListener('scroll',place); }
+})();
 </script>
 </body>
 </html>
