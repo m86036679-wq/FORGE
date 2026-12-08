@@ -36,15 +36,16 @@ const DETAIL_B='M100,60 L100,246 M78,108 C82,112 84,116 86,120 M68,140 C74,150 8
 function lvl(v){ return v<.08?0:v<.45?1:2; }
 window.recoveryMapHtml=function(f){
   const paint=(id,d)=>{ const v=f[id]||0;
-    if(v<.08) return `<path d="${d}" fill="rgba(244,237,224,.10)" stroke="#1C2A4D" stroke-width="1.8" stroke-linejoin="round"/>`;
-    return `<path d="${d}" fill="url(#rm-hot)" fill-opacity="${(.45+.55*v).toFixed(2)}" stroke="#1C2A4D" stroke-width="1.8" stroke-linejoin="round"${v>.55?' filter="url(#rm-glow)"':''}/>`; };
-  const half=(M,det)=>`<path d="${SIL}" fill="rgba(244,237,224,.05)"/>`+Object.entries(M).map(([id,ds])=>ds.map(d=>paint(id,d)).join('')).join('');
-  const head=(back)=>`<circle cx="100" cy="34" r="17" fill="rgba(244,237,224,.07)"/>`;
+    if(v<.08) return `<path d="${d}" fill="url(#rm-rest)" stroke="#1B2849" stroke-width="1.5" stroke-linejoin="round"/>`;
+    return `<path d="${d}" fill="url(#rm-hot)" fill-opacity="${(.45+.55*v).toFixed(2)}" stroke="#1B2849" stroke-width="1.5" stroke-linejoin="round"${v>.55?' filter="url(#rm-glow)"':''}/>`; };
+  const half=(M,det)=>`<path d="${SIL}" fill="url(#rm-skin)" stroke="rgba(244,237,224,.10)" stroke-width="1"/>`+Object.entries(M).map(([id,ds])=>ds.map(d=>paint(id,d)).join('')).join('')+`<path d="${det}" fill="none" stroke="#1B2849" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/>`+`<g fill="url(#rm-shine)">${Object.values(M).flat().map(d=>`<path d="${d}"/>`).join('')}</g>`;
+  const head=(back)=>`<ellipse cx="100" cy="33" rx="16" ry="20" fill="url(#rm-rest)" stroke="#1B2849" stroke-width="1.2"/><path d="M93,52 C94,58 92,62 90,66 L110,66 C108,62 106,58 107,52 Z" fill="rgba(244,237,224,.08)"/>`;
   const fig=(id,x,back)=>`<g transform="translate(${x},0)"><use href="#${id}"/><use href="#${id}" transform="translate(200,0) scale(-1,1)"/>${head(back)}</g>`;
   return `<svg viewBox="0 0 410 446" width="100%" style="display:block;max-width:340px;margin:4px auto 0" role="img" aria-label="Erholungskarte: Muskelgruppen vorne und hinten">
   <defs>
-   <radialGradient id="rm-skin" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2A3A63"/><stop offset="1" stop-color="#1A2747"/></radialGradient>
-   <linearGradient id="rm-rest" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B4C76"/><stop offset=".55" stop-color="#2E3E66"/><stop offset="1" stop-color="#243358"/></linearGradient>
+   <radialGradient id="rm-skin" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#243560"/><stop offset="1" stop-color="#18254A"/></radialGradient>
+   <linearGradient id="rm-rest" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#46588A"/><stop offset=".5" stop-color="#33456F"/><stop offset="1" stop-color="#27385E"/></linearGradient>
+   <linearGradient id="rm-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
    <linearGradient id="rm-hot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA27E"/><stop offset=".5" stop-color="#FF7A5F"/><stop offset="1" stop-color="#E8503F"/></linearGradient>
    <filter id="rm-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
    <g id="rm-f">${half(F,DETAIL_F)}</g><g id="rm-b">${half(B,DETAIL_B)}</g>
