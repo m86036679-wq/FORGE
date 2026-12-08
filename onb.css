@@ -1,0 +1,32 @@
+/* Login & Onboarding */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wl-form .acc-go.coral{background:linear-gradient(135deg,#FF6B59,#FFA27E);color:#14213D;box-shadow:0 10px 26px rgba(255,107,89,.35)}
+.wl-alt{height:44px;font-size:15px;font-weight:500;color:#F4EDE0}
+.wl-skip{font-size:13.5px!important;font-weight:500!important;color:var(--mut)!important;height:40px!important}
+.wl-err{margin:0;padding:10px 12px;border-radius:14px;background:rgba(255,107,89,.12);color:#FFB59C;font-size:13.5px;line-height:1.4}
+.wl-in.ob{justify-content:flex-start;gap:18px}
+.ob-head{padding-top:6px}.ob-head h1{margin:6px 0 0;font-size:28px;font-weight:600;letter-spacing:-.6px;line-height:1.15}.ob-head p{margin:8px 0 0;color:var(--tx2);font-size:15px;line-height:1.45}
+.ob-prog{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}.ob-prog i{height:4px;border-radius:2px;background:rgba(255,255,255,.1)}.ob-prog i.on{background:linear-gradient(90deg,#FF6B59,#FF9A76)}
+.ob-step{font-size:12.5px;color:var(--mut)}
+.ob-rule{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut);transition:color .2s}
+.ob-rule span{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(244,237,224,.3);display:grid;place-items:center;flex:none;transition:all .2s}
+.ob-rule.ok{color:var(--tx)}.ob-rule.ok span{background:linear-gradient(135deg,#FF6B59,#FF9A76);border-color:transparent;color:#14213D}
+.ob-num{position:relative}.ob-num .inp{padding-right:36px}.ob-num span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.ob-cards{display:flex;flex-direction:column;gap:8px}.ob-cards.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ob-card{text-align:left;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1.5px solid transparent;display:flex;flex-direction:column;gap:4px;min-height:56px;transition:all .2s}
+.ob-card b{font-size:15.5px;font-weight:600}.ob-card small{font-size:12.5px;color:var(--mut);line-height:1.4}
+.ob-card.on{border-color:#FF8A6E;background:rgba(255,107,89,.10)}
+.ob-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ob-days button{height:48px;border-radius:14px;background:rgba(255,255,255,.06);font-weight:600;font-size:16px}.ob-days button.on{background:var(--creamg);color:#14213D}
+.ob-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-sum>div{padding:14px;border-radius:18px;background:rgba(255,255,255,.05)}.ob-sum small{display:block;font-size:12px;color:var(--mut)}.ob-sum b{font-size:22px;font-weight:600;letter-spacing:-.4px}
+.ob-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:auto;padding-top:8px}
+.ob-nav .btn[disabled]{opacity:.4}
+.lim-bad{box-shadow:0 0 0 2px #FF6B59!important;animation:sh .3s}
+/* Erfahrungsstufen */
+.lvl-pro .ovl,.lvl-pro .pf-hint,.lvl-pro .tut-tip{display:none!important}
+.beg-help{padding:16px 18px}.beg-help b{font-size:15px}.beg-help ol{margin:8px 0 12px;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--tx2)}
+/* Bruchsicheres Layout */
+.h-hey{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.h-mac b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.h-train .s,.mealc .mtog small,.fx-nt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-big .kc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .r b,.ich-h b,.wb-tot .kc{white-space:nowrap}

@@ -108,7 +108,7 @@ function mpSheet(){ const WD=['So','Mo','Di','Mi','Do','Fr','Sa'], days=next7(),
    <div class="seg" style="grid-template-columns:1fr 1fr"><button class="${MP_TAB==='plan'?'on':''}" data-act="mp-tab" data-t="plan">Essensplan</button><button class="${MP_TAB==='shop'?'on':''}" data-act="mp-tab" data-t="shop">Einkaufsliste${open?' · '+open:''}</button></div>
    ${MP_TAB==='plan'?plan:shop}`); }
 function mpCard(){ const t=MP()[today()]||[], items=shopItems(), open=items.filter(x=>!SHOP().done[x.n]).length;
-  return `<button class="card fx-mp" data-act="mp-open"><span class="fx-bi">${ic('cal',20)}</span><span class="fx-nt"><b>Wochenplan & Einkauf</b><small>${t.length?'Heute: '+t.map(e=>(recById(e.r)||{}).n).filter(Boolean).join(', '):'Rezepte für die Woche planen'}${open?' · '+open+' auf der Einkaufsliste':''}</small></span><i class="pf-ch">${typeof I!=='undefined'&&I.chevR?I.chevR:''}</i></button>`; }
+  return `<button class="card fx-mp" data-act="mp-open"><span class="fx-bi">${ic('cal',20)}</span><span class="fx-nt"><b>Wochenplan & Einkauf</b><small>${t.length?'Heute: '+esc(t.map(e=>(recById(e.r)||{}).n).filter(Boolean).join(', ')):'Rezepte für die Woche planen'}${open?' · '+open+' auf der Einkaufsliste':''}</small></span><i class="pf-ch">${typeof I!=='undefined'&&I.chevR?I.chevR:''}</i></button>`; }
 
 /* ---------- Tutorial ---------- */
 const TUT=[
