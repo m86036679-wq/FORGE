@@ -708,6 +708,10 @@ html.desk #welcome{position:absolute}
 #sugbar.on{display:flex}
 #sugbar button{height:40px;padding:0 16px;border-radius:99px;background:var(--creamg);color:#14213D;font-weight:600;font-size:14px;white-space:nowrap}
 #sugbar button.g{background:rgba(255,255,255,.1);color:var(--tx)}
+/* Pausen-Timer: Dock rutscht darüber, damit + Übung / Beenden tippbar bleiben */
+.wk-dock{transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
+body:has(#restbar.on) .wk-dock{bottom:calc(var(--tabh) + 34px + 96px + var(--safe-b))}
+body:has(#restbar.on) #app{padding-bottom:calc(var(--tabh) + 170px + var(--safe-b))}
 </style>
 </head>
 <body>
