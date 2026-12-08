@@ -34,33 +34,21 @@ const B={
 const DETAIL_F='M100,84 L100,214 M82,104 C86,103 92,101 99,99 M67,114 C74,116 82,116 90,114 M62,98 C66,92 72,88 80,86 M56,92 C55,100 55,108 57,114 M70,147 L84,143 M70,159 L85,154 M71,171 L85,166 M50,140 C52,144 54,146 57,146 M40,190 C44,186 48,184 52,186 M72,270 C73,284 74,296 75,304 M84,262 C84,278 84,292 85,304 M78,350 C78,364 77,378 76,390';
 const DETAIL_B='M100,60 L100,246 M78,108 C82,112 84,116 86,120 M68,140 C74,150 80,160 88,168 M64,128 C68,134 72,138 78,142 M92,160 L92,200 M83,226 C86,236 88,246 89,256 M76,284 C77,296 78,306 79,316 M90,284 C91,296 91,306 91,316 M78,336 C78,346 79,356 80,364 M90,336 C90,346 90,356 91,364';
 function lvl(v){ return v<.08?0:v<.45?1:2; }
+let REC_SEL=null;
+const RHOT=(f,ids)=>{ const v=ids.map(i=>f[i]||0).sort((a,b)=>b-a); return (v[0]+(v[1]||0))/2; };
 window.recoveryMapHtml=function(f){
-  const paint=(id,d)=>{ const v=f[id]||0;
-    if(v<.08) return `<path d="${d}" fill="url(#rm-rest)" stroke="#1B2849" stroke-width="1.5" stroke-linejoin="round"/>`;
-    return `<path d="${d}" fill="url(#rm-hot)" fill-opacity="${(.45+.55*v).toFixed(2)}" stroke="#1B2849" stroke-width="1.5" stroke-linejoin="round"${v>.55?' filter="url(#rm-glow)"':''}/>`; };
-  const half=(M,det)=>`<path d="${SIL}" fill="url(#rm-skin)" stroke="rgba(244,237,224,.10)" stroke-width="1"/>`+Object.entries(M).map(([id,ds])=>ds.map(d=>paint(id,d)).join('')).join('')+`<path d="${det}" fill="none" stroke="#1B2849" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/>`+`<g fill="url(#rm-shine)">${Object.values(M).flat().map(d=>`<path d="${d}"/>`).join('')}</g>`;
-  const head=(back)=>`<ellipse cx="100" cy="33" rx="16" ry="20" fill="url(#rm-rest)" stroke="#1B2849" stroke-width="1.2"/><path d="M93,52 C94,58 92,62 90,66 L110,66 C108,62 106,58 107,52 Z" fill="rgba(244,237,224,.08)"/>`;
-  const fig=(id,x,back)=>`<g transform="translate(${x},0)"><use href="#${id}"/><use href="#${id}" transform="translate(200,0) scale(-1,1)"/>${head(back)}</g>`;
-  return `<svg viewBox="0 0 410 446" width="100%" style="display:block;max-width:340px;margin:4px auto 0" role="img" aria-label="Erholungskarte: Muskelgruppen vorne und hinten">
-  <defs>
-   <radialGradient id="rm-skin" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#243560"/><stop offset="1" stop-color="#18254A"/></radialGradient>
-   <linearGradient id="rm-rest" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#46588A"/><stop offset=".5" stop-color="#33456F"/><stop offset="1" stop-color="#27385E"/></linearGradient>
-   <linearGradient id="rm-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
-   <linearGradient id="rm-hot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA27E"/><stop offset=".5" stop-color="#FF7A5F"/><stop offset="1" stop-color="#E8503F"/></linearGradient>
-   <filter id="rm-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-   <g id="rm-f">${half(F,DETAIL_F)}</g><g id="rm-b">${half(B,DETAIL_B)}</g>
-  </defs>
-  ${fig('rm-f',0,false)}${fig('rm-b',210,true)}
-  <text x="100" y="440" text-anchor="middle" font-size="11" font-weight="500" fill="rgba(244,237,224,.5)">Vorne</text><text x="310" y="440" text-anchor="middle" font-size="11" font-weight="500" fill="rgba(244,237,224,.5)">Hinten</text></svg>`; };
-})();
-/* Wochen-Diagramm: verbrannte Kalorien durch Training */
-(function(){ const orig=window.renderHome; if(typeof orig!=='function') return;
-  window.renderHome=function(){ const out=orig.apply(this,arguments); try{ weekBurn(); }catch(e){} return out; };
-  function weekBurn(){ const card=document.querySelector('#v-home .h-week'); if(!card) return;
-    const WDN=['So','Mo','Di','Mi','Do','Fr','Sa'], t=today(), days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(dkey(d)); }
-    const v=days.map(k=>Math.round(sum(getDay(k).workouts||[],w=>+w.kcal||0))), n=days.map(k=>(getDay(k).workouts||[]).length);
-    const tot=v.reduce((a,b)=>a+b,0), cnt=n.reduce((a,b)=>a+b,0), mx=Math.max(...v,1), BH=96;
-    card.innerHTML=`<div class="between"><span class="w">Diese Woche verbrannt</span><span class="lab">${cnt?cnt+' Training'+(cnt>1?'s':''):'Noch kein Training'}</span></div>
-     <div class="wb-tot"><span class="kc">${fmt(tot)}</span><span class="lab">kcal durch Training</span></div>
-     <div class="cols">${days.map((k,i)=>{ const h=v[i]?Math.max(14,v[i]/mx*BH):6, td=k===t; return `<div class="col"><div class="bx" style="height:${BH+16}px">${v[i]?`<em class="wb-v">${fmt(v[i])}</em>`:''}<span class="${v[i]?'on':''}${td?' today':''}" style="height:${h.toFixed(0)}px"></span></div><small class="${td?'today':''}">${WDN[parseKey(k).getDay()]}</small></div>`; }).join('')}</div>`; }
+  const G=(typeof RGROUPS!=='undefined'?RGROUPS:[]).map(([n,ids],i)=>{ const fat=RHOT(f,ids), rec=Math.round(100-fat*100); return {n,ids,i,fat,rec,h:fat<.08?'bereit':'~'+Math.max(2,Math.round(fat*60))+' h'}; });
+  if(REC_SEL==null||!G[REC_SEL]){ let b=0; G.forEach((g,i)=>{ if(g.fat>G[b].fat) b=i; }); REC_SEL=b; }
+  const sel=new Set((G[REC_SEL]||{ids:[]}).ids);
+  const paint=(id,d)=>{ const v=f[id]||0, on=sel.has(id);
+    if(v<.08) return `<path d="${d}" fill="${on?'rgba(244,237,224,.14)':'rgba(244,237,224,.03)'}" stroke="${on?'#F4EDE0':'rgba(244,237,224,.42)'}" stroke-width="${on?1.6:1}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    return `<path d="${d}" fill="url(#rm-hot)" fill-opacity="${(.3+.7*v).toFixed(2)}" stroke="${on?'#FFFFFF':'#FFB59C'}" stroke-width="${on?1.6:1}" vector-effect="non-scaling-stroke" stroke-linejoin="round" filter="url(#rm-glow)"/>`; };
+  const half=(M,det)=>`<path d="${SIL}" fill="none" stroke="rgba(244,237,224,.32)" stroke-width="1" vector-effect="non-scaling-stroke"/>`+Object.entries(M).map(([id,ds])=>ds.map(d=>paint(id,d)).join('')).join('')+`<path d="${det}" fill="none" stroke="rgba(244,237,224,.16)" stroke-width=".8" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+  const head=`<ellipse cx="100" cy="33" rx="16" ry="20" fill="none" stroke="rgba(244,237,224,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  const fig=(id,x)=>`<g transform="translate(${x},0)"><use href="#${id}"/><use href="#${id}" transform="translate(200,0) scale(-1,1)"/>${head}</g>`;
+  const svg=`<svg viewBox="0 0 410 430" width="100%" style="display:block" role="img" aria-label="Muskelkarte vorne und hinten"><defs><linearGradient id="rm-hot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA27E"/><stop offset="1" stop-color="#E8503F"/></linearGradient><filter id="rm-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="rm-f">${half(F,DETAIL_F)}</g><g id="rm-b">${half(B,DETAIL_B)}</g></defs>${fig('rm-f',0)}${fig('rm-b',210)}<text x="100" y="428" text-anchor="middle" font-size="16" fill="rgba(244,237,224,.45)">Vorne</text><text x="310" y="428" text-anchor="middle" font-size="16" fill="rgba(244,237,224,.45)">Hinten</text></svg>`;
+  const g=G[REC_SEL];
+  const list=G.map(x=>`<button class="rl-row${x.i===REC_SEL?' on':''}" data-act="rec-sel" data-i="${x.i}"><span class="rl-t"><span>${x.n}</span><span class="rl-h">${x.h}</span></span><span class="rl-bar"><i style="width:${x.rec}%"></i></span></button>`).join('');
+  return `<div class="rec-grid"><div class="rec-body">${svg}</div><div class="rec-list">${list}</div></div>${g?`<div class="rec-sel"><div><b>${g.n} · ${g.rec>=90?'Erholt':g.rec>=50?'Teilweise erholt':'Ermüdet'}</b><small>${g.fat<.08?'Bereit fürs nächste Training':'Wieder fit in '+g.h.replace('~','ca. ')}</small></div><span class="kc">${g.rec} %</span></div>`:''}`; };
+if(typeof A!=='undefined') A['rec-sel']=el=>{ REC_SEL=+el.dataset.i; const c=document.querySelector('.rec-card'); if(c&&typeof recoveryCard==='function'){ c.outerHTML=recoveryCard(); } };
 })();

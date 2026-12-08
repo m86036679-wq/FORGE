@@ -718,6 +718,35 @@ body:has(#restbar.on) #app{padding-bottom:calc(var(--tabh) + 170px + var(--safe-
 .h-week .bx span.today:not(.on){background:rgba(244,237,224,.35)}
 .wb-v{font-style:normal;font-size:10.5px;font-weight:600;color:var(--tx);opacity:.85}
 .wb-tot{display:flex;align-items:baseline;gap:8px;margin-top:6px}.wb-tot .kc{font-size:40px}
+/* Erholung: Neon-Körper + Liste */
+.rec-card .rec-leg{display:none}
+.rec-grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-top:4px}
+.rec-list{display:flex;flex-direction:column;gap:6px}
+.rl-row{min-height:46px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;transition:background .2s}
+.rl-row.on{background:rgba(255,255,255,.11)}
+.rl-t{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:500}.rl-h{color:var(--mut);font-weight:400;white-space:nowrap}
+.rl-bar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.rl-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF6B59,#FF9A76);transition:width .5s var(--ease)}
+.rec-sel{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.05)}
+.rec-sel b{display:block;font-size:15px;font-weight:600}.rec-sel small{color:var(--mut);font-size:12.5px}.rec-sel .kc{font-size:30px}
+/* Interaktive Diagramme */
+.ichart svg rect.gbar{transition:opacity .25s,filter .25s;cursor:pointer}
+.ichart svg.has-sel rect.gbar.dim{opacity:.22}
+.ichart svg.has-sel rect.gbar.sel{filter:drop-shadow(0 0 6px rgba(255,122,95,.6))}
+.ich-info,.wk-det{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);animation:up .3s var(--ease) both}
+.ich-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.ich-h small{display:block;font-size:12px;color:var(--mut)}.ich-h b{font-size:22px;font-weight:600;letter-spacing:-.4px}.ich-h b span{font-size:13px;font-weight:500;color:var(--mut)}
+.ich-tag{font-size:11.5px;padding:4px 9px;border-radius:99px;background:rgba(255,107,89,.16);color:#FFB59C;white-space:nowrap}
+.ich-r{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.ich-r span:first-child{color:var(--mut)}.ich-r em{font-style:normal;color:var(--tx);font-weight:500;text-align:right}
+.ih-week .wk-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);margin-top:12px}
+.ih-week .wk-seg button{height:36px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mut)}
+.ih-week .wk-seg button.on{background:var(--creamg);color:#14213D;font-weight:600}
+.ih-week .col{padding:0;background:none}
+.ih-week .cols .bx span{transition:opacity .25s,transform .25s}
+.ih-week .cols.has-sel .bx span.dim{opacity:.25}
+.ih-week .cols .bx span.sel{transform:scaleX(1.25);box-shadow:0 0 16px rgba(255,107,89,.6)}
+.ih-week .cols.has-sel .wb-v{opacity:.35}.ih-week .col:has(.sel) .wb-v{opacity:1}
+.wk-goal{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(244,237,224,.35);pointer-events:none}
 </style>
 </head>
 <body>
