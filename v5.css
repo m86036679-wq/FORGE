@@ -1,0 +1,5 @@
+.h-top{gap:8px}.h-top .pill{margin-left:auto}
+.v5-co{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#14213D;background:linear-gradient(135deg,#FF6B59,#FF9A76);box-shadow:0 6px 18px rgba(255,107,89,.35)}
+.h-top>.lab+.v5-co{margin-left:auto}
+.v5-co:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){#tut4 .t4-ill *{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}#tut4 .ta-chat .dots{display:none!important}#tut4 .ta-days .d4,#tut4 .ta-set u{background:#FF6B59!important}#tut4 .ta-days .d4{color:#14213D}#tut4 .ta-set u::after{left:16px}#tut4 .ta-chip.c1{top:auto;bottom:40px;left:8px}#tut4 .ta-chip.c2{top:auto;bottom:40px;left:104px}#tut4 .ta-chip.c3{top:auto;bottom:40px;left:206px}#tut4 .ta-ring .fg{stroke-dashoffset:60!important}}
