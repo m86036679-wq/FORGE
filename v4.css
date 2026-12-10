@@ -1,0 +1,86 @@
+/* v4 */
+.num,.v.num,.wt-big,.sp-step b,.g-now b{font-variant-numeric:tabular-nums}
+/* leere Seiten */
+.v4-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px 18px;gap:6px}
+.v4-ei{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,107,89,.14);color:#FF8A70;margin-bottom:4px}
+.v4-empty b{font-size:17px;font-weight:600}.v4-empty p{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--tx2);max-width:300px}
+.v4-eb{display:flex;gap:8px;width:100%}.v4-eb .btn{flex:1;height:46px}
+/* Wischen */
+.v4-swbg{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:600;color:var(--tx2);z-index:0}
+.v4-swbg span{display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .15s}
+.v4-swbg:not(.l) .ed{opacity:1}.v4-swbg.l .del{opacity:1}
+.v4-swbg.go:not(.l){background:#2E6BD6;color:#fff}.v4-swbg.go.l{background:#E5484D;color:#fff}
+#v-food .its .it{position:relative;z-index:1;background:inherit;touch-action:pan-y}
+/* Ladeanzeige */
+.v4-wait{margin:14px 2px 6px;font-size:13px;color:var(--tx3)}
+.v4-skel{display:flex;flex-direction:column;gap:8px}
+.v4-sk{display:grid;grid-template-columns:22px 1fr 60px;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.04)}
+.v4-sk i,.v4-sk b,.v4-sk em{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:v4sh 1.2s linear infinite}
+.v4-sk i{height:22px;border-radius:6px}.v4-sk b{width:70%}
+@keyframes v4sh{from{background-position:200% 0}to{background-position:-200% 0}}
+/* Offline */
+#v4-off{position:fixed;z-index:70;left:50%;top:calc(var(--safe-t,0px) + 8px);transform:translate(-50%,-160%);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#2A3350;color:#F4EDE0;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+#v4-off.on{transform:translate(-50%,0)}
+html.desk #v4-off{position:absolute}
+/* Tutorial */
+#tut4{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,16,32,0);transition:background .25s;padding:0 0 calc(var(--safe-b,0px) + 12px)}
+html.desk #tut4{position:absolute}
+#tut4.on{background:rgba(10,16,32,.7)}
+.t4-card{width:calc(100% - 24px);max-width:440px;background:#1A2A4F;border-radius:30px;padding:16px 18px 18px;transform:translateY(30px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#tut4.on .t4-card{transform:none;opacity:1}
+.t4-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--tx3)}.t4-top .link{color:var(--tx2);min-height:40px}
+.t4-ill{height:190px;margin:6px 0 14px;border-radius:22px;background:radial-gradient(240px 160px at 50% 30%,rgba(255,107,89,.25),rgba(255,107,89,0) 70%),rgba(255,255,255,.04);display:grid;place-items:center;overflow:hidden;position:relative}
+.t4-card h2{margin:0 0 6px;font-size:24px;font-weight:600;letter-spacing:-.5px}
+.t4-card p{margin:0;font-size:15px;line-height:1.5;color:var(--tx2);min-height:68px}
+.t4-dots{display:flex;justify-content:center;gap:6px;margin:16px 0 14px}.t4-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);transition:width .25s,background .25s}.t4-dots i.on{width:20px;background:#FF6B59}
+.t4-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.t4-nav .btn{height:50px}
+/* Animationen */
+.ta-logo{position:relative;display:grid;place-items:center}.ta-logo b{font-family:var(--kcf,inherit);font-weight:900;font-stretch:62%;font-size:58px;letter-spacing:-1px;animation:taPop .7s cubic-bezier(.2,.8,.2,1) both}
+.ta-logo i{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #FF6B59;opacity:0;animation:taRing 2.4s ease-out infinite}.ta-logo i+i{animation-delay:1.2s}
+@keyframes taPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes taRing{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.ta-card{width:240px;padding:14px;border-radius:18px;background:rgba(255,255,255,.07);animation:taPop .5s both}
+.ta-row{display:flex;justify-content:space-between;align-items:baseline}.ta-row b{font-size:18px}.ta-row small{font-size:12px;color:var(--tx3)}
+.ta-line{width:100%;height:60px;margin-top:6px}.ta-line path{fill:none;stroke:#FF8A70;stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:taDraw 1.6s .3s ease-out forwards}
+.ta-line line{stroke:rgba(244,237,224,.4);stroke-dasharray:4 4}
+@keyframes taDraw{to{stroke-dashoffset:0}}
+.ta-pill{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:99px;background:rgba(255,107,89,.2);color:#FFB59C;font-size:12px;opacity:0;animation:taIn .4s 1.8s forwards}
+@keyframes taIn{to{opacity:1}}
+.ta-meals{position:relative;width:280px;height:160px}
+.ta-box{position:absolute;bottom:8px;width:84px;height:54px;border-radius:14px;border:1.5px dashed rgba(244,237,224,.3);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11.5px;color:var(--tx3)}
+.ta-box.b1{left:0}.ta-box.b2{left:98px}.ta-box.b3{left:196px}
+.ta-chip{position:absolute;top:10px;padding:6px 10px;border-radius:99px;background:linear-gradient(135deg,#FF6B59,#FF9A76);color:#14213D;font-size:12px;font-weight:600;animation:taDrop 3.2s ease-in-out infinite}
+.ta-chip.c1{left:96px;--x:-92px;animation-delay:0s}.ta-chip.c2{left:96px;--x:6px;animation-delay:.5s}.ta-chip.c3{left:100px;--x:106px;animation-delay:1s}
+@keyframes taDrop{0%{transform:translate(0,0);opacity:0}12%{opacity:1}45%,80%{transform:translate(var(--x),88px);opacity:1}100%{transform:translate(var(--x),88px);opacity:0}}
+.ta-scan{position:relative;width:200px;height:120px;border-radius:18px;background:#0E1528;display:grid;place-items:center;overflow:hidden}
+.ta-bars{display:flex;gap:4px;height:60px;align-items:stretch}.ta-bars i{width:4px;background:#F4EDE0;border-radius:1px}.ta-bars i:nth-child(3n){width:2px}.ta-bars i:nth-child(4n){width:6px}
+.ta-sl{position:absolute;left:16px;right:16px;height:2px;background:#FF6B59;box-shadow:0 0 12px #FF6B59;animation:taScan 1.6s ease-in-out infinite}
+@keyframes taScan{0%,100%{top:22px}50%{top:96px}}
+.ta-hit{position:absolute;right:10px;top:8px;width:26px;height:26px;border-radius:50%;background:#3DDC84;color:#0E1528;display:grid;place-items:center;font-weight:700;font-size:14px;animation:taHit 3.2s infinite}
+@keyframes taHit{0%,60%{transform:scale(0)}70%,95%{transform:scale(1)}100%{transform:scale(0)}}
+.ta-chat{display:flex;flex-direction:column;gap:8px;width:270px}
+.ta-chat span{max-width:85%;padding:8px 12px;border-radius:16px;font-size:13px;line-height:1.35;opacity:0}
+.ta-chat .u{align-self:flex-end;background:linear-gradient(135deg,#FF6B59,#FF9A76);color:#14213D;animation:taIn .4s .2s forwards}
+.ta-chat .dots{align-self:flex-start;display:flex;gap:4px;background:rgba(255,255,255,.08);animation:taDots 1.4s .8s forwards}.ta-chat .dots i{width:6px;height:6px;border-radius:50%;background:var(--tx2);animation:taB .9s infinite}.ta-chat .dots i:nth-child(2){animation-delay:.15s}.ta-chat .dots i:nth-child(3){animation-delay:.3s}
+@keyframes taDots{0%{opacity:1}80%{opacity:1}100%{opacity:0;height:0;padding:0;margin:-8px 0 0}}@keyframes taB{50%{transform:translateY(-3px)}}
+.ta-chat .c{align-self:flex-start;background:rgba(255,255,255,.1);animation:taIn .4s 2.2s forwards}
+.ta-wk{display:flex;align-items:center;gap:18px}
+.ta-ring{width:96px;height:96px;transform:rotate(-90deg)}.ta-ring circle{fill:none;stroke-width:7}.ta-ring .bg{stroke:rgba(255,255,255,.1)}.ta-ring .fg{stroke:#FF6B59;stroke-linecap:round;stroke-dasharray:201;animation:taRingT 4s linear infinite}
+@keyframes taRingT{from{stroke-dashoffset:0}to{stroke-dashoffset:201}}
+.ta-sets{display:flex;flex-direction:column;gap:6px}.ta-sets span{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-size:12.5px;position:relative;padding-right:30px;opacity:0;animation:taIn .3s forwards}
+.ta-sets span::after{content:"✓";position:absolute;right:8px;color:#FF8A70}.ta-sets span:nth-child(1){animation-delay:.3s}.ta-sets span:nth-child(2){animation-delay:1s}.ta-sets span:nth-child(3){animation-delay:1.7s}
+.ta-days{display:flex;gap:6px}
+.ta-days span{width:34px;height:52px;border-radius:12px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;opacity:0;transform:translateY(10px);animation:taUp .35s forwards}
+.ta-days small{font-size:10px;color:var(--tx3)}
+.ta-days .d0{animation-delay:.05s}.ta-days .d1{animation-delay:.12s}.ta-days .d2{animation-delay:.19s}.ta-days .d3{animation-delay:.26s}.ta-days .d4{animation-delay:.33s}.ta-days .d5{animation-delay:.4s}.ta-days .d6{animation-delay:.47s}
+.ta-days .d4{animation:taUp .35s .33s forwards,taSel .4s 1.1s forwards}
+@keyframes taUp{to{opacity:1;transform:none}}@keyframes taSel{to{background:linear-gradient(135deg,#FF6B59,#FF9A76);color:#14213D;transform:scale(1.12)}}
+.ta-set{width:250px;display:flex;flex-direction:column;gap:8px}
+.ta-set .r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);opacity:0;transform:translateX(30px);animation:taSlide .4s forwards}
+.ta-set .r1{animation-delay:.1s}.ta-set .r2{animation-delay:.3s}.ta-set .r3{animation-delay:.5s}
+.ta-set i{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.18)}.ta-set .r1 i{background:linear-gradient(135deg,#FF6B59,#FF9A76)}
+.ta-set span{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.ta-set em{width:14px;height:8px;border-radius:4px;background:rgba(255,255,255,.12)}
+.ta-set u{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;animation:taTog .3s 1.3s forwards}
+.ta-set u::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .3s;animation:taTogK .3s 1.3s forwards}
+@keyframes taSlide{to{opacity:1;transform:none}}@keyframes taTog{to{background:#FF6B59}}@keyframes taTogK{to{transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){#tut4 *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+.v4-eb .btn{white-space:nowrap;font-size:14px;padding:0 10px}
