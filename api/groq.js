@@ -22,7 +22,7 @@ function originOk(req) {
   const o = req.headers.origin || (() => { try { return new URL(req.headers.referer || '').origin; } catch (e) { return ''; } })();
   if (!o) return false;
   if (allowed && o === allowed) return true;
-  try { const h = new URL(o).host; return h === req.headers.host || h.endsWith('.vercel.app') && h.startsWith('forge'); } catch (e) { return false; }
+  try { const h = new URL(o).host; return h === req.headers.host; /* nur die eigene Adresse, keine Kopien */ } catch (e) { return false; }
 }
 // Einfaches Limit pro IP (pro Server-Instanz): 40 Anfragen / 10 Minuten
 const HITS = new Map();
