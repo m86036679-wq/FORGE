@@ -24,12 +24,12 @@ function originOk(req) {
   if (allowed && o === allowed) return true;
   try { const h = new URL(o).host; return h === req.headers.host; /* nur die eigene Adresse, keine Kopien */ } catch (e) { return false; }
 }
-// Einfaches Limit pro IP (pro Server-Instanz): 40 Anfragen / 10 Minuten
+// Schnelles Limit pro IP (pro Server-Instanz): 8 Anfragen / 2 Minuten
 const HITS = new Map();
 function rateOk(req) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
-  const now = Date.now(), win = 10 * 60 * 1000; const a = (HITS.get(ip) || []).filter((t) => now - t < win);
-  if (a.length >= 40) { HITS.set(ip, a); return false; } a.push(now); HITS.set(ip, a);
+  const now = Date.now(), win = 2 * 60 * 1000; const a = (HITS.get(ip) || []).filter((t) => now - t < win);
+  if (a.length >= 8) { HITS.set(ip, a); return false; } a.push(now); HITS.set(ip, a);
   if (HITS.size > 5000) HITS.clear(); return true;
 }
 
@@ -44,13 +44,15 @@ async function dayOk(req, secret) {
   const day = new Date().toISOString().slice(0, 10);
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
   const kIp = hid(secret, 'ip|' + ip + '|' + day), kAll = hid(secret, 'all|' + day);
-  const [a, b] = await Promise.all([kvNum(kIp), kvNum(kAll)]);
+  const kB = hid(secret, 'b|' + ip + '|' + Math.floor(Date.now() / 120000));
+  const [a, b, c] = await Promise.all([kvNum(kIp), kvNum(kAll), kvNum(kB)]);
   if (a === null || b === null) return { ok: true }; // Zählerspeicher weg: In-Memory-Limit greift weiter
+  if ((c || 0) >= 8) return { ok: false, msg: 'Kurz warten – zu viele KI-Anfragen in kurzer Zeit' };
   if (a >= IP_DAY) return { ok: false, msg: 'Tageslimit für die KI erreicht – morgen geht es weiter' };
   if (b >= ALL_DAY) { console.warn('ALERT forge-ki: Gesamt-Tageslimit erreicht', b); return { ok: false, msg: 'KI heute ausgelastet – morgen geht es weiter' }; }
   if (b + 1 === Math.floor(ALL_DAY * 0.7)) console.warn('ALERT forge-ki: 70 % des Tageslimits erreicht', b + 1);
   if (a + 1 === Math.floor(IP_DAY * 0.8)) console.warn('ALERT forge-ki: auffällig viele Anfragen von einer IP', a + 1);
-  await Promise.all([kvSet(kIp, a + 1), kvSet(kAll, b + 1)]);
+  await Promise.all([kvSet(kIp, a + 1), kvSet(kAll, b + 1), kvSet(kB, (c || 0) + 1)]);
   return { ok: true };
 }
 // Feste Regeln gegen Prompt-Injection: die KI liefert nur Daten, führt nichts aus
