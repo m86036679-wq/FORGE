@@ -1,0 +1,4 @@
+html.sp-open .tabbar{visibility:visible;z-index:56}
+#setp .sp-pg,#grp .sp-pg{padding-bottom:calc(var(--tabh,68px) + 44px + var(--safe-b,0px))}
+#setp .sp-back[data-act="v3-set-close"]{display:none}
+#setp .sp-top:has([data-act="v3-set-close"]){margin-left:0}
