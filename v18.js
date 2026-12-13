@@ -39,27 +39,38 @@ function pose(p,k){ const A=p.A,B=p.B, g=n=>{ const a=A[n]!=null?A[n]:0, b=B[n]!
   return {hip,knee,ank,k2,a2,sho,head,el,ha}; }
 function cap(a,b,r1,r2){ const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, ux=dx/l, uy=dy/l, nx=-uy, ny=ux, f=v=>v.toFixed(1);
   return `M${f(a[0]+nx*r1)},${f(a[1]+ny*r1)}L${f(b[0]+nx*r2)},${f(b[1]+ny*r2)}A${r2},${r2} 0 0 0 ${f(b[0]-nx*r2)},${f(b[1]-ny*r2)}L${f(a[0]-nx*r1)},${f(a[1]-ny*r1)}A${r1},${r1} 0 0 0 ${f(a[0]+nx*r1)},${f(a[1]+ny*r1)}Z`; }
-function draw(p,k){ const q=pose(p,k), on=.45+.55*Math.sin(k*Math.PI/2), hot=s=>p.hot.includes(s);
-  const NEAR='#C3CCDD', FAR='#7F8BA8';
-  const part=(d,s,far)=>hot(s)?`<path d="${d}" fill="#FF6B59" opacity="${(on*.55).toFixed(2)}" filter="url(#v18g)"/><path d="${d}" fill="${far?'#C9503F':'#FF6B59'}" fill-opacity="${(.55+.45*on).toFixed(2)}"/>`:`<path d="${d}" fill="${far?FAR:NEAR}"/>`;
-  let s='<defs><filter id="v18g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><linearGradient id="v18f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2C3C63" stop-opacity="0"/><stop offset="1" stop-color="#2C3C63" stop-opacity=".6"/></linearGradient></defs>';
+const LOAD={push_h:{chest:1,triceps:.7,delt:.6},chest_iso:{chest:1,delt:.5,biceps:.2},dip:{triceps:1,chest:.7,delt:.5},push_v:{delt:1,triceps:.7,chest:.25,abs:.3},
+ side_delt:{delt:1,lats:.2,forearm:.2},rear_delt:{delt:.9,lats:.55,lowback:.3},pull_v:{lats:1,biceps:.7,forearm:.4,delt:.3},pull_h:{lats:1,biceps:.6,delt:.5,lowback:.3,forearm:.3},
+ squat:{quads:1,glutes:.8,hams:.3,lowback:.4,abs:.3,calves:.2},hinge:{hams:1,glutes:.9,lowback:.8,forearm:.4,lats:.3},lunge:{quads:1,glutes:.8,hams:.4,calves:.25},glute:{glutes:1,hams:.5,lowback:.2},
+ quad_iso:{quads:1},ham_iso:{hams:1,calves:.3},calf:{calves:1},biceps:{biceps:1,forearm:.5,delt:.15},triceps:{triceps:1,forearm:.2},core:{abs:1},cardio:{quads:.7,hams:.6,calves:.7,glutes:.5}};
+const mix=(a,b,t)=>{ const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)); const A=h(a),B=h(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
+function draw(p,k){ const q=pose(p,k), key=Object.keys(P).find(x=>P[x]===p), Ld=LOAD[key]||{};
+  const ang=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI; /* 0=nach unten */
+  const NEAR='#C3CCDD', FAR='#8A96B2';
+  const lv=(m,leg)=>{ const v=Ld[m]||0; if(!v) return 0; let c=.22+.78*k; if(key==='cardio') c=leg===2?1-k:k; if(key==='calf'||key==='core'||key==='quad_iso'||key==='ham_iso'||key==='biceps'||key==='triceps') c=.15+.85*k; return v*c; };
+  const col=(I,far)=>mix('#F4B4A8','#9E1B14',Math.min(1,I))+'';
+  const musc=(a,b,r1,r2,side,m,far,from=0,to=1,leg)=>{ const I=lv(m,leg); if(I<.04) return ''; const d=ang(a,b), fr=[Math.cos(d*Math.PI/180),-Math.sin(d*Math.PI/180)].map(v=>v*side);
+    const A=[a[0]+(b[0]-a[0])*from+fr[0]*r1*.42,a[1]+(b[1]-a[1])*from+fr[1]*r1*.42], B=[a[0]+(b[0]-a[0])*to+fr[0]*r2*.42,a[1]+(b[1]-a[1])*to+fr[1]*r2*.42];
+    return `<path d="${cap(A,B,r1*.6,r2*.6)}" fill="${col(I)}" fill-opacity="${(far?.55:.35+.65*Math.min(1,I*1.2)).toFixed(2)}"/>`; };
+  const dot=(c,r,m,far)=>{ const I=lv(m); if(I<.04) return ''; return `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${r}" fill="${col(I)}" fill-opacity="${(far?.55:.35+.65*Math.min(1,I*1.2)).toFixed(2)}"/>`; };
+  let s='<defs><linearGradient id="v18f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2C3C63" stop-opacity="0"/><stop offset="1" stop-color="#2C3C63" stop-opacity=".6"/></linearGradient><linearGradient id="v18l" x1="0" x2="1"><stop offset="0" stop-color="#F4B4A8"/><stop offset="1" stop-color="#9E1B14"/></linearGradient></defs>';
   s+='<rect x="0" y="150" width="240" height="40" fill="url(#v18f)"/><line x1="10" y1="190" x2="230" y2="190" stroke="#3A4A70" stroke-width="2"/>';
   if(p.bench) s+=`<rect x="66" y="${p.y+8}" width="118" height="9" rx="4.5" fill="#33446E"/><rect x="118" y="${p.y+17}" width="10" height="${186-p.y-17}" rx="3" fill="#2C3C63"/>`;
   if(p.seat) s+=`<rect x="78" y="${p.y+8}" width="54" height="9" rx="4.5" fill="#33446E"/><rect x="74" y="${p.y-62}" width="9" height="70" rx="4.5" fill="#33446E"/><rect x="100" y="${p.y+17}" width="8" height="${186-p.y-17}" rx="3" fill="#2C3C63"/>`;
   if(p.cable) s+=`<line x1="${q.ha[0].toFixed(1)}" y1="${q.ha[1].toFixed(1)}" x2="${p.cable[0]}" y2="${p.cable[1]}" stroke="#5A6B95" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${p.cable[0]}" cy="${p.cable[1]}" r="3.5" fill="#5A6B95"/>`;
   const foot=(a,far)=>`<path d="${cap(a,[a[0]+13,a[1]+2],4.5,3.5)}" fill="${far?FAR:NEAR}"/>`;
   const two=p.A.th2!=null;
-  /* hinterer Arm und hinteres Bein */
-  s+=part(cap(q.sho,q.el,6,5),'ua',1)+part(cap(q.el,q.ha,5,3.8),'fa',1);
-  s+=part(cap(q.hip,q.k2,two?9:9,6.5),two?'th2':'th',1)+part(cap(q.k2,q.a2,6.5,4),two?'sh2':'sh',1)+foot(q.a2,1);
-  /* Rumpf, Hals, Kopf */
+  const arm=(far)=>{ const w=far?.9:1; return `<path d="${cap(q.sho,q.el,6.5*w,5.5*w)}" fill="${far?FAR:NEAR}"/><path d="${cap(q.el,q.ha,5.5*w,4*w)}" fill="${far?FAR:NEAR}"/>`+musc(q.sho,q.el,6.5*w,5.5*w,1,'biceps',far,.15,.85)+musc(q.sho,q.el,6.5*w,5.5*w,-1,'triceps',far,.1,.85)+musc(q.el,q.ha,5.5*w,4*w,1,'forearm',far,.05,.6)+dot(q.sho,6.5*w,'delt',far); };
+  const leg=(hip,kn,an,far,li)=>{ const w=far?.92:1; return `<path d="${cap(hip,kn,10*w,7*w)}" fill="${far?FAR:NEAR}"/><path d="${cap(kn,an,7*w,4.5*w)}" fill="${far?FAR:NEAR}"/>`+foot(an,far)+musc(hip,kn,10*w,7*w,1,'quads',far,.1,.9,li)+musc(hip,kn,10*w,7*w,-1,'hams',far,.12,.9,li)+musc(kn,an,7*w,4.5*w,-1,'calves',far,.08,.6,li); };
+  s+=arm(1)+leg(q.hip,two?q.k2:q.knee,two?q.a2:q.ank,1,2);
   const neck=[q.sho[0]+(q.head[0]-q.sho[0])*.45,q.sho[1]+(q.head[1]-q.sho[1])*.45];
-  s+=part(cap(q.hip,q.sho,11,13),'t')+`<path d="${cap(q.sho,neck,4.5,4.5)}" fill="${NEAR}"/><circle cx="${q.head[0].toFixed(1)}" cy="${q.head[1].toFixed(1)}" r="10.5" fill="${NEAR}"/>`;
-  /* vorderes Bein und vorderer Arm */
-  s+=part(cap(q.hip,q.knee,10,7),'th')+part(cap(q.knee,q.ank,7,4.5),'sh')+foot(q.ank,0);
-  s+=part(cap(q.sho,q.el,6.5,5.5),'ua')+part(cap(q.el,q.ha,5.5,4),'fa')+`<circle cx="${q.ha[0].toFixed(1)}" cy="${q.ha[1].toFixed(1)}" r="4.5" fill="${NEAR}"/>`;
+  s+=`<path d="${cap(q.hip,q.sho,11,13)}" fill="${NEAR}"/><path d="${cap(q.sho,neck,4.5,4.5)}" fill="${NEAR}"/><circle cx="${q.head[0].toFixed(1)}" cy="${q.head[1].toFixed(1)}" r="10.5" fill="${NEAR}"/>`;
+  s+=musc(q.hip,q.sho,11,13,1,'chest',0,.55,.95)+musc(q.hip,q.sho,11,13,1,'abs',0,.08,.55)+musc(q.hip,q.sho,11,13,-1,'lats',0,.45,.95)+musc(q.hip,q.sho,11,13,-1,'lowback',0,.05,.45);
+  const gl=(()=>{ const d=ang(q.hip,q.sho)*Math.PI/180; return [q.hip[0]-Math.cos(d)*7,q.hip[1]+Math.sin(d)*7]; })(); s+=dot(gl,8,'glutes',0);
+  s+=leg(q.hip,q.knee,q.ank,0,1)+arm(0)+`<circle cx="${q.ha[0].toFixed(1)}" cy="${q.ha[1].toFixed(1)}" r="4.5" fill="${NEAR}"/>`;
   if(p.load==='bar') s+=`<rect x="${(q.ha[0]-3).toFixed(1)}" y="${(q.ha[1]-16).toFixed(1)}" width="6" height="32" rx="3" fill="#E8E4DA"/><rect x="${(q.ha[0]-5.5).toFixed(1)}" y="${(q.ha[1]-13).toFixed(1)}" width="11" height="6" rx="2" fill="#5A6B95"/><rect x="${(q.ha[0]-5.5).toFixed(1)}" y="${(q.ha[1]+7).toFixed(1)}" width="11" height="6" rx="2" fill="#5A6B95"/>`;
   if(p.load==='db') s+=`<rect x="${(q.ha[0]-9).toFixed(1)}" y="${(q.ha[1]-2.5).toFixed(1)}" width="18" height="5" rx="2.5" fill="#E8E4DA"/><rect x="${(q.ha[0]-11).toFixed(1)}" y="${(q.ha[1]-5.5).toFixed(1)}" width="5" height="11" rx="2" fill="#5A6B95"/><rect x="${(q.ha[0]+6).toFixed(1)}" y="${(q.ha[1]-5.5).toFixed(1)}" width="5" height="11" rx="2" fill="#5A6B95"/>`;
+  s+='<text x="14" y="18" font-size="9" fill="#A3AEC4" font-family="system-ui">Belastung</text><rect x="62" y="11" width="60" height="7" rx="3.5" fill="url(#v18l)"/><text x="126" y="18" font-size="9" fill="#A3AEC4" font-family="system-ui">stark</text>';
   return s; }
 function patOf(eid){ const m=META[eid]&&META[eid][1]; if(P[m]) return m; const ex=EX[eid]; if(ex&&ex.t==='cardio') return 'cardio'; if(ex&&ex.g==='Core') return 'core'; return null; }
 let RAF=0;
